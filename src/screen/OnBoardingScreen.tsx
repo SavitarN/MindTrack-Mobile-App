@@ -15,6 +15,7 @@ import { Colors } from '../constants/colors';
 const { width } = Dimensions.get('window');
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
+
 const OnBoardingScreen: React.FC<Props> = ({ navigation }) => {
   return (
     <FlatList

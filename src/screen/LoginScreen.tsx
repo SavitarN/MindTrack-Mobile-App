@@ -4,27 +4,27 @@ import auth from '@react-native-firebase/auth';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 
-
-
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
-const LoginScreen :React.FC<Props>= ({ navigation }) => {
+const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const handleLogin = async () => {
-    if(!email.trim()||!password){
-      Alert.alert("validation , Please enter email and password");
-      return ;
+    if (!email.trim() || !password) {
+      Alert.alert('validation , Please enter email and password');
+      return;
     }
     setLoading(true);
     try {
       await auth().signInWithEmailAndPassword(email.trim(), password);
-    
-    } catch (error:any) {
+    } catch (error: any) {
       Alert.alert('Login Failed', error.message);
-    }finally{
+    } finally {
       setLoading(false);
     }
+  };
+  const handleNavigate = () => {
+    navigation.navigate('Signup');
   };
 
   return (
@@ -45,7 +45,7 @@ const [loading, setLoading] = useState(false);
         placeholderTextColor="black"
       />
       <Button title="Login" onPress={handleLogin} />
-      <Text onPress={() => navigation.navigate('Signup')} style={styles.link}>
+      <Text onPress={handleNavigate} style={styles.link}>
         Don't Have an account ? Signup
       </Text>
     </View>

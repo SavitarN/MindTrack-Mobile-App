@@ -3,8 +3,12 @@ import OnboardingScreen from '../screen/OnBoardingScreen';
 import SignupScreen from '../screen/SignUpScreen';
 import LoginScreen from '../screen/LoginScreen';
 import HomeScreen from '../screen/HomeScreen';
-import { useAuth } from '../context/AuthContext';
+
 import { ActivityIndicator } from 'react-native';
+import { useSelector, useDispatch } from 'react-redux';
+import { RootState, AppDispatch } from '../store';
+
+import { View } from 'react-native';
 
 export type RootStackParamList = {
   Onboarding: undefined;
@@ -15,8 +19,15 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const AppNavigator: React.FC = () => {
-  const { user, loading } = useAuth();
-  if (loading) return <ActivityIndicator />;
+  const { user, loading } = useSelector((state: RootState) => state.auth);
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       {!user ? (

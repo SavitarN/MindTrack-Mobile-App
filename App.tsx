@@ -1,14 +1,30 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import AppNavigator from './src/navigation/AppNavigator';
-import { AuthProvider } from './src/context/AuthContext';
+import { Provider, useDispatch } from 'react-redux';
+import { store, AppDispatch } from './src/store';
+import auth from '@react-native-firebase/auth';
+import { setUser } from './src/store/AuthSlice';
+
+const AuthListener: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+
+  useEffect(() => {
+    const unsubscribe = auth().onAuthStateChanged(currentUser => {
+      dispatch(setUser(currentUser));
+    });
+    return unsubscribe;
+  }, [dispatch]);
+
+  return <AppNavigator />;
+};
+
 export default function App() {
-  
   return (
-    <AuthProvider>
+    <Provider store={store}>
       <NavigationContainer>
-        <AppNavigator />
+        <AuthListener />
       </NavigationContainer>
-    </AuthProvider>
+    </Provider>
   );
 }

@@ -5,24 +5,23 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Signup'>;
-const SignupScreen :React.FC<Props>= ({ navigation }) => {
+const SignupScreen: React.FC<Props> = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const handleSignup = async () => {
-    if(!email.trim()||!password){
-        Alert.alert('Validation', 'Please enter email and password');
-    return;
+    if (!email.trim() || !password) {
+      Alert.alert('Validation', 'Please enter email and password');
+      return;
     }
     setLoading(true);
     try {
       await auth().createUserWithEmailAndPassword(email.trim(), password);
       Alert.alert('Success', 'Account created!');
-
-    } catch (error:any) {
+    } catch (error: any) {
       Alert.alert('Sign Up failed', error.message);
-    }finally{
-      setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -33,6 +32,7 @@ const [loading, setLoading] = useState(false);
         value={email}
         onChangeText={setEmail}
         style={styles.input}
+        placeholderTextColor="black"
       />
       <TextInput
         placeholder="Password"
@@ -40,6 +40,7 @@ const [loading, setLoading] = useState(false);
         onChangeText={setPassword}
         secureTextEntry
         style={styles.input}
+        placeholderTextColor="black"
       />
       <Button title="Sign Up" onPress={handleSignup} />
       <Text onPress={() => navigation.navigate('Login')} style={styles.link}>

@@ -9,7 +9,10 @@ import {
   Button,
 } from 'react-native';
 import { Colors } from '../constants/colors';
-import { useAuth } from '../context/AuthContext';
+import { useSelector, useDispatch } from 'react-redux';
+import { RootState, AppDispatch } from '../store';
+import { logout as logoutAction } from '../store/AuthSlice';
+import auth from '@react-native-firebase/auth';
 import Animated, {
   FadeInDown,
   FadeInUp,
@@ -18,7 +21,17 @@ import Animated, {
 } from 'react-native-reanimated';
 
 const HomeScreen: React.FC = () => {
-  const { logout } = useAuth();
+  const { user } = useSelector((state: RootState) => state.auth);
+  const dispatch = useDispatch<AppDispatch>();
+
+  const logout = async () => {
+    try {
+      await auth().signOut();
+      dispatch(logoutAction());
+    } catch (error) {
+      console.log('Logout Error', error);
+    }
+  };
   return (
     <ScrollView
       style={styles.container}
@@ -32,6 +45,7 @@ const HomeScreen: React.FC = () => {
         <Text style={styles.greeting}>Hi Nischal 👋</Text>
         <Text style={styles.subGreeting}>How are you feeling today?</Text>
       </Animated.View>
+
       {/* Summary Cards */}
       <View style={styles.cardRow}>
         {[
