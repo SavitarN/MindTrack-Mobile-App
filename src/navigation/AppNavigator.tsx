@@ -5,11 +5,14 @@ import LoginScreen from '../screen/LoginScreen';
 import HomeScreen from '../screen/HomeScreen';
 
 import { ActivityIndicator } from 'react-native';
-import { useSelector, useDispatch } from 'react-redux';
-import { RootState, AppDispatch } from '../store';
+import { useSelector } from 'react-redux';
+import { RootState } from '../store';
 
 import { View } from 'react-native';
-
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import MoodTrackScreen from '../screen/MoodTrackScreen';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import JournalScreen from '../screen/JournalScreen';
 export type RootStackParamList = {
   Onboarding: undefined;
   Signup: undefined;
@@ -18,6 +21,7 @@ export type RootStackParamList = {
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const Tab = createBottomTabNavigator();
 const AppNavigator: React.FC = () => {
   const { user, loading } = useSelector((state: RootState) => state.auth);
 
@@ -28,18 +32,36 @@ const AppNavigator: React.FC = () => {
       </View>
     );
   }
+  if (!user) {
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+        <Stack.Screen name="Signup" component={SignupScreen} />
+        <Stack.Screen name="Login" component={LoginScreen} />
+      </Stack.Navigator>
+    );
+  }
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {!user ? (
-        <>
-          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-          <Stack.Screen name="Signup" component={SignupScreen} />
-          <Stack.Screen name="Login" component={LoginScreen} />
-        </>
-      ) : (
-        <Stack.Screen name="Home" component={HomeScreen} />
-      )}
-    </Stack.Navigator>
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: '#4CAF50',
+        tabBarInactiveTintColor: '#777',
+        tabBarIcon: ({ color, size }) => {
+          let iconName: string = 'home';
+
+          if (route.name === 'Home') iconName = 'home-outline';
+          else if (route.name === 'MoodTrack') iconName = 'emotion-outline';
+          else if (route.name === 'Journal') iconName = 'book-outline';
+
+          return <Icon name={iconName} color={color} size={size} />;
+        },
+      })}
+    >
+      <Tab.Screen name="MoodTrack" component={MoodTrackScreen} />
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Journal" component={JournalScreen} />
+    </Tab.Navigator>
   );
 };
 
