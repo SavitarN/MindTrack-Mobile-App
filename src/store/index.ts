@@ -1,9 +1,10 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './AuthSlice';
-
+import moodReducer from './moodSlice';
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    mood: moodReducer,
   },
 });
 
