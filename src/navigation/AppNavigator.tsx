@@ -13,11 +13,13 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import MoodTrackScreen from '../screen/MoodTrackScreen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import JournalScreen from '../screen/JournalScreen';
+import SelfieDiaryScreen from '../screen/SelfieDiaryScreen';
 export type RootStackParamList = {
   Onboarding: undefined;
   Signup: undefined;
   Login: undefined;
   Home: undefined;
+  Diary: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -51,7 +53,7 @@ const AppNavigator: React.FC = () => {
           let iconName: string = 'home';
 
           if (route.name === 'Home') iconName = 'home-outline';
-          else if (route.name === 'MoodTrack') iconName = 'emotion-outline';
+          else if (route.name === 'MoodTrack') iconName = 'mood-outline';
           else if (route.name === 'Journal') iconName = 'book-outline';
 
           return <Icon name={iconName} color={color} size={size} />;
@@ -61,6 +63,7 @@ const AppNavigator: React.FC = () => {
       <Tab.Screen name="MoodTrack" component={MoodTrackScreen} />
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Journal" component={JournalScreen} />
+      <Tab.Screen name="Diary" component={SelfieDiaryScreen} />
     </Tab.Navigator>
   );
 };

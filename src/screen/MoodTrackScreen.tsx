@@ -10,6 +10,7 @@ import {
   ScrollView,
   StyleSheet,
   Pressable,
+  Modal,
 } from 'react-native';
 import auth from '@react-native-firebase/auth';
 import { moodTags } from '../constants/moodtags';
@@ -25,18 +26,19 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { moodBackgrounds } from '../constants/moodBackground';
 import { moodMessages } from '../constants/moodMessage';
-import { withSpring } from 'react-native-reanimated';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
+import SelfieDiaryScreen from './SelfieDiaryScreen';
 const MoodTrackScreen: React.FC = () => {
   const [moodTag, setMoodTag] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [selfie, setSelfie] = useState<string | null>(null);
 
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [diaryVisible, setDiaryVisible] = useState(false);
   const [prevColors, setPrevColors] = useState(moodBackgrounds.default);
   const [nextColors, setNextColors] = useState(moodBackgrounds.default);
   const fadeAnim = useSharedValue(1);
@@ -91,22 +93,6 @@ const MoodTrackScreen: React.FC = () => {
       ? moodBackgrounds[moodTag]
       : moodBackgrounds.default;
 
-  useEffect(() => {
-    if (moodTag) {
-      const newColors = moodBackgrounds[moodTag] || moodBackgrounds.default;
-      setPrevColors(nextColors);
-      setNextColors(newColors);
-
-      // trigger fade animation
-      fadeAnim.value = 0;
-      fadeAnim.value = withTiming(1, { duration: 800 });
-    }
-
-    sectionAnim.value = moodTag
-      ? withTiming(1, { duration: 500 })
-      : withTiming(0, { duration: 500 });
-  }, [moodTag]);
-
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: fadeAnim.value,
   }));
@@ -132,6 +118,23 @@ const MoodTrackScreen: React.FC = () => {
     ],
     opacity: sectionAnim.value,
   }));
+
+  useEffect(() => {
+    if (moodTag) {
+      const newColors = moodBackgrounds[moodTag] || moodBackgrounds.default;
+      setPrevColors(nextColors);
+      setNextColors(newColors);
+
+      // trigger fade animation
+      fadeAnim.value = 0;
+      fadeAnim.value = withTiming(1, { duration: 800 });
+    }
+
+    sectionAnim.value = moodTag
+      ? withTiming(1, { duration: 500 })
+      : withTiming(0, { duration: 500 });
+  }, [moodTag]);
+
   return (
     <View style={{ flex: 1 }}>
       <LinearGradient colors={prevColors} style={StyleSheet.absoluteFill}>
@@ -220,6 +223,41 @@ const MoodTrackScreen: React.FC = () => {
               <Text style={styles.successMessageText}>{successMessage}</Text>
             </Animated.View>
           )}
+          <View style={styles.moodDiaryContainer}>
+            <Pressable
+              disabled={loading}
+              style={styles.button}
+              onPress={() => setDiaryVisible(true)}
+            >
+              <Icon
+                name="book-outline"
+                size={30}
+                color="white"
+                style={{ marginRight: 8 }}
+              />
+              <Text style={styles.buttonText}>View Mood Diary</Text>
+            </Pressable>
+          </View>
+          {/* Popup Modal */}
+          <Modal
+            visible={diaryVisible}
+            animationType="slide"
+            presentationStyle="pageSheet" // iOS sheet-style
+            onRequestClose={() => setDiaryVisible(false)}
+          >
+            <View style={{ flex: 1, backgroundColor: 'white' }}>
+              {/* Close Button */}
+              <Pressable
+                onPress={() => setDiaryVisible(false)}
+                style={{ padding: 15 }}
+              >
+                <Icon name="close" size={28} color="black" />
+              </Pressable>
+
+              {/* Your Diary */}
+              <SelfieDiaryScreen />
+            </View>
+          </Modal>
         </ScrollView>
       </LinearGradient>
     </View>
@@ -331,6 +369,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
     textAlign: 'center',
+  },
+  moodDiaryContainer: {
+    marginTop: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: 20,
   },
 });
 

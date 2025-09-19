@@ -5,7 +5,7 @@ import { Provider, useDispatch } from 'react-redux';
 import { store, AppDispatch } from './src/store';
 import auth from '@react-native-firebase/auth';
 import { setUser } from './src/store/AuthSlice';
-
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 const AuthListener: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -22,9 +22,11 @@ const AuthListener: React.FC = () => {
 export default function App() {
   return (
     <Provider store={store}>
-      <NavigationContainer>
-        <AuthListener />
-      </NavigationContainer>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <NavigationContainer>
+          <AuthListener />
+        </NavigationContainer>
+      </GestureHandlerRootView>
     </Provider>
   );
 }
