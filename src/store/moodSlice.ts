@@ -75,6 +75,7 @@ export const addMoodToFireStore = createAsyncThunk(
     }
   },
 );
+console.log('moods ', initialState.moods);
 const moodSlice = createSlice({
   name: 'mood',
   initialState,

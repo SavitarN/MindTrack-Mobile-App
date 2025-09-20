@@ -37,6 +37,7 @@ const stopWords = new Set([
   'so',
   'if',
   'they',
+  'im',
 ]);
 
 export interface AnalysisResult {
@@ -87,4 +88,35 @@ export const analyzeText = (
   const summary = sentences.slice(0, maxSummarySentences).join('. ') + '.';
 
   return { topWords: sortedWords, summary };
+};
+export const generateInsightText = (
+  entries: { entryText: string }[],
+  mood: string,
+): string => {
+  if (!entries.length) return `No entries for mood "${mood}"`;
+
+  const { topWords } = analyzeText(entries);
+
+  const exampleSentences: string[] = [];
+  const seen = new Set<string>();
+
+  entries.forEach(e => {
+    // Split entry into sentences
+    const sentences = e.entryText
+      .split(/[.!?]/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    sentences.forEach(sentence => {
+      topWords.forEach(word => {
+        if (sentence.toLowerCase().includes(word) && !seen.has(sentence)) {
+          exampleSentences.push(sentence);
+          seen.add(sentence);
+        }
+      });
+    });
+  });
+  return `Insight for "${mood}":\n
+You frequently talk about: ${topWords.join(', ')}.\n
+Example thoughts: ${exampleSentences.slice(0, 2).join(' | ')}\n
+Try reflecting on patterns and think of ways to address them.`;
 };

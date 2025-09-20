@@ -268,7 +268,9 @@ const MoodTrackScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  gradient: { flex: 1 },
+  gradient: {
+    flex: 1,
+  },
   container: {
     padding: 25,
   },

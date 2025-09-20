@@ -2,7 +2,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import firestore from '@react-native-firebase/firestore';
 import auth from '@react-native-firebase/auth';
-
+import { stickers } from '../constants/stickers';
 // Journal entry type
 export type JournalEntry = {
   id?: string;
@@ -22,6 +22,7 @@ export type Streak = {
 type JournalState = {
   entries: JournalEntry[];
   streak: Streak;
+  stickersUnlocked: string[];
   loading: boolean;
   error: string | null;
 };
@@ -29,6 +30,7 @@ type JournalState = {
 const initialState: JournalState = {
   entries: [],
   streak: { streakCount: 0, lastJournalDate: null, longestStreak: 0 },
+  stickersUnlocked: [],
   loading: false,
   error: null,
 };
@@ -137,6 +139,37 @@ export const addJournalEntry = createAsyncThunk(
     }
   },
 );
+// Thunk: fetch journal entries
+export const fetchJournalEntries = createAsyncThunk(
+  'journal/fetchEntries',
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = auth().currentUser;
+      if (!user) throw new Error('No user logged in');
+
+      const snapshot = await firestore()
+        .collection('users')
+        .doc(user.uid)
+        .collection('journals')
+        .orderBy('createdAt', 'desc')
+        .get();
+
+      const entries: JournalEntry[] = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          entryText: data.entryText,
+          createdAt: data.createdAt?.toDate() ?? new Date(),
+          mood: data.mood,
+        };
+      });
+
+      return entries;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  },
+);
 
 // Slice
 const journalSlice = createSlice({
@@ -167,6 +200,14 @@ const journalSlice = createSlice({
         ) => {
           state.entries.unshift(action.payload.entry);
           state.streak = action.payload.streak;
+          stickers.forEach(sticker => {
+            if (
+              action.payload.streak.streakCount >= sticker.requiredStreak &&
+              !state.stickersUnlocked.includes(sticker.id)
+            ) {
+              state.stickersUnlocked.push(sticker.id);
+            }
+          });
           state.loading = false;
         },
       )
@@ -190,6 +231,22 @@ const journalSlice = createSlice({
       .addCase(fetchUserStreak.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || 'Failed to fetch streak';
+      })
+
+      .addCase(fetchJournalEntries.pending, state => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(
+        fetchJournalEntries.fulfilled,
+        (state, action: PayloadAction<JournalEntry[]>) => {
+          state.entries = action.payload;
+          state.loading = false;
+        },
+      )
+      .addCase(fetchJournalEntries.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
       });
   },
 });

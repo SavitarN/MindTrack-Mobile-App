@@ -1,29 +1,31 @@
-import React from 'react';
-import { Text, StyleSheet } from 'react-native';
+import React, { useEffect } from 'react';
+import { Text, StyleSheet, View } from 'react-native';
 import Animated, {
+  useSharedValue,
   useAnimatedStyle,
   withDelay,
-  withTiming,
-  Easing,
+  withSpring,
 } from 'react-native-reanimated';
 
 interface InfoCardProps {
   text: string;
   color: string;
-  index: number;
+  index: number; // used for stagger delay
 }
 
 export const InfoCard: React.FC<InfoCardProps> = ({ text, color, index }) => {
+  const anim = useSharedValue(0);
+
+  useEffect(() => {
+    anim.value = withDelay(
+      index * 150, // stagger by index
+      withSpring(1, { damping: 10, stiffness: 120 }),
+    );
+  }, []);
+
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: withDelay(index * 200, withTiming(1, { duration: 500 })),
-    transform: [
-      {
-        scale: withDelay(
-          index * 200,
-          withTiming(1, { duration: 500, easing: Easing.out(Easing.exp) }),
-        ),
-      },
-    ],
+    opacity: anim.value,
+    transform: [{ translateY: (1 - anim.value) * 20 }, { scale: anim.value }],
   }));
 
   return (

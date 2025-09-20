@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -12,26 +12,31 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../store';
 import LottieView from 'lottie-react-native';
 import journalAnimation from '../../assets/lottie/journal.json';
-import { addJournalEntry, JournalEntry } from '../store/JournalSlice';
+import {
+  addJournalEntry,
+  fetchJournalEntries,
+  fetchUserStreak,
+  JournalEntry,
+} from '../store/JournalSlice';
 import { InfoCard } from '../components/InfoCard';
-import { Prompt } from '../components/Prompt';
 import { infoCardContent } from '../constants/InfoCardsContent';
 import { microPrompts } from '../constants/microprompt';
-
+import { stickers } from '../constants/stickers';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
-  withDelay,
-  Easing,
 } from 'react-native-reanimated';
 import { Colors } from '../constants/colors';
 
 const JournalScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { entries = [], loading } = useSelector(
-    (state: RootState) => state.journal,
-  );
+  const {
+    entries = [],
+    loading,
+    streak,
+    stickersUnlocked,
+  } = useSelector((state: RootState) => state.journal);
 
   const [entryText, setEntryText] = useState('');
   const [currentPrompt, setCurrentPrompt] = useState(
@@ -40,9 +45,20 @@ const JournalScreen: React.FC = () => {
 
   const rewardAnim = useSharedValue(0);
 
-  // useEffect(() => {
-  //   dispatch(fetchJournalEntries());
-  // }, []);
+  // Next sticker progress
+  const nextSticker = stickers.find(s => !stickersUnlocked.includes(s.id));
+  const progress = nextSticker
+    ? Math.min(streak.streakCount / nextSticker.requiredStreak, 1)
+    : 1;
+
+  // Reward animation styles
+  const animatedReward = useAnimatedStyle(() => ({
+    opacity: withTiming(rewardAnim.value, { duration: 400 }),
+    transform: [
+      { translateY: withTiming(rewardAnim.value ? 0 : 20) },
+      { scale: withTiming(rewardAnim.value ? 1.2 : 1) },
+    ],
+  }));
 
   const handleSubmit = async () => {
     if (!entryText.trim()) {
@@ -51,9 +67,10 @@ const JournalScreen: React.FC = () => {
     }
 
     try {
-      await dispatch(addJournalEntry({ entryText })).unwrap();
+      const result = await dispatch(addJournalEntry({ entryText })).unwrap();
       setEntryText('');
 
+      // Trigger reward animation
       rewardAnim.value = 1;
       setTimeout(() => (rewardAnim.value = 0), 1500);
 
@@ -66,9 +83,13 @@ const JournalScreen: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    dispatch(fetchJournalEntries());
+    dispatch(fetchUserStreak());
+  }, []);
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {/* Top Lottie Animation */}
+      {/* Top Lottie */}
       <LottieView
         source={journalAnimation}
         autoPlay
@@ -79,17 +100,47 @@ const JournalScreen: React.FC = () => {
       {/* Info Cards */}
       {infoCardContent.map((card, index) => (
         <InfoCard
-          key={index}
+          key={card.text}
           text={card.text}
           color={card.color}
           index={index}
         />
       ))}
 
-      {/* Micro-prompt */}
+      {/* Micro Prompt */}
       <View style={styles.promptContainer}>
         <Text style={styles.promptText}>{currentPrompt}</Text>
       </View>
+
+      {/* Sticker Progress */}
+      {nextSticker && (
+        <View style={styles.progressWrapper}>
+          <View style={styles.progressContainer}>
+            <Animated.View
+              style={[styles.progressFill, { width: `${progress * 100}%` }]}
+            />
+          </View>
+          <Text style={styles.progressText}>
+            {streak.streakCount}/{nextSticker.requiredStreak} days to unlock
+            {nextSticker.name}
+          </Text>
+        </View>
+      )}
+
+      {/* Unlocked Stickers */}
+      {stickersUnlocked.length > 0 && (
+        <View style={styles.unlockedStickerWrapper}>
+          {stickersUnlocked.map(id => {
+            const sticker = stickers.find(s => s.id === id);
+            if (!sticker) return null;
+            return (
+              <Text key={id} style={styles.stickerEmoji}>
+                {sticker.image}
+              </Text>
+            );
+          })}
+        </View>
+      )}
 
       {/* Journal Input */}
       <TextInput
@@ -108,25 +159,15 @@ const JournalScreen: React.FC = () => {
           { opacity: pressed ? 0.7 : 1, backgroundColor: Colors.primary },
         ]}
       >
-        <Text style={styles.submitText}>
-          {loading ? 'Saving...' : 'Save Journal'}
-        </Text>
+        <Text style={styles.submitText}>{loading ? 'Saving...' : 'Save'}</Text>
       </Pressable>
 
       {/* Reward Animation */}
-      <Animated.View
-        style={[
-          styles.rewardCard,
-          useAnimatedStyle(() => ({
-            opacity: withTiming(rewardAnim.value, { duration: 400 }),
-            transform: [{ translateY: withTiming(rewardAnim.value ? 0 : 20) }],
-          })),
-        ]}
-      >
-        <Text style={styles.rewardText}> Journal Saved! Keep going!</Text>
+      <Animated.View style={[styles.rewardCard, animatedReward]}>
+        <Text style={styles.rewardText}>Journal Saved! Keep going!</Text>
       </Animated.View>
 
-      {/* Previous entries */}
+      {/* Previous Entries */}
       {entries.map((e: JournalEntry) => (
         <View key={e.id} style={styles.entryCard}>
           <Text style={styles.entryText}>{e.entryText}</Text>
@@ -135,15 +176,6 @@ const JournalScreen: React.FC = () => {
           </Text>
         </View>
       ))}
-      {/* <Pressable
-        onPress={() => navigation.navigate('Insight')}
-        style={({ pressed }) => [
-          styles.submitButton,
-          { opacity: pressed ? 0.7 : 1, backgroundColor: Colors.primary },
-        ]}
-      >
-        <Text style={styles.submitText}>Show Insight</Text>
-      </Pressable> */}
     </ScrollView>
   );
 };
@@ -159,22 +191,6 @@ const styles = StyleSheet.create({
     height: 300,
     alignSelf: 'center',
     marginBottom: 15,
-  },
-  infoCard: {
-    padding: 18,
-    borderRadius: 18,
-    marginBottom: 15,
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 4,
-  },
-  infoText: {
-    color: Colors.surface,
-    fontWeight: '700',
-    fontSize: 16,
-    textAlign: 'center',
   },
   promptContainer: {
     backgroundColor: Colors.accentLight,
@@ -221,6 +237,34 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
   },
+  progressWrapper: {
+    marginBottom: 18,
+  },
+  progressContainer: {
+    height: 12,
+    width: '100%',
+    backgroundColor: Colors.border,
+    borderRadius: 6,
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: Colors.primary,
+    borderRadius: 6,
+  },
+  progressText: {
+    textAlign: 'center',
+    marginTop: 6,
+    color: Colors.textPrimary,
+    fontWeight: '600',
+  },
+  unlockedStickerWrapper: {
+    flexDirection: 'row',
+    marginBottom: 18,
+  },
+  stickerEmoji: {
+    fontSize: 28,
+    marginRight: 8,
+  },
   entryCard: {
     backgroundColor: Colors.surface,
     borderRadius: 14,
@@ -241,45 +285,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Colors.textSecondary,
     textAlign: 'right',
-  },
-  insightContainer: {
-    marginVertical: 20,
-    padding: 15,
-    backgroundColor: '#f0f4f8',
-    borderRadius: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 3,
-  },
-  insightHeading: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#333',
-    textAlign: 'center',
-  },
-  moodOptions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
-  moodButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 25,
-    backgroundColor: '#ccc',
-    margin: 5,
-  },
-  moodButtonSelected: {
-    backgroundColor: '#6A82FB',
-  },
-  moodText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 16,
-    textAlign: 'center',
   },
 });
 
