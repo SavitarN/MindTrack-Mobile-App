@@ -14,6 +14,7 @@ import MoodTrackScreen from '../screen/MoodTrackScreen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import JournalScreen from '../screen/JournalScreen';
 import SelfieDiaryScreen from '../screen/SelfieDiaryScreen';
+import InsightScreen from '../screen/InsightScreen';
 export type RootStackParamList = {
   Onboarding: undefined;
   Signup: undefined;
@@ -63,7 +64,7 @@ const AppNavigator: React.FC = () => {
       <Tab.Screen name="MoodTrack" component={MoodTrackScreen} />
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Journal" component={JournalScreen} />
-      <Tab.Screen name="Diary" component={SelfieDiaryScreen} />
+      <Tab.Screen name="Insight" component={InsightScreen} />
     </Tab.Navigator>
   );
 };
