@@ -37,6 +37,9 @@ const stopWords = new Set([
   'if',
   'they',
   'im',
+  'have',
+  'its',
+  'tomorrow',
 ]);
 
 export interface JournalEntry {
@@ -100,7 +103,7 @@ export const generateInsightText = (entries: JournalEntry[], mood: string) => {
     }
   });
 
-  return `Insight for "${mood}":\n
+  return `Insight for "${mood}" Mood:\n
 You often mention: ${topWords.join(', ')}.\n
 Example thoughts: ${exampleThoughts.join(' | ')}\n
 Try reflecting on these patterns and consider actions to address them.`;

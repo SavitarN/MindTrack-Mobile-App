@@ -32,7 +32,11 @@ import { useNavigation } from '@react-navigation/native';
 import { Colors } from '../constants/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-
+import MicroPrompt from '../components/MicroPrompt';
+import ProgressBar from '../components/ProgressBar';
+import StickerReward from '../components/StickerReward';
+import JournalEntryCard from '../components/JournalEntryCard';
+import ActionPanel from '../components/ActionPanel';
 const JournalScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const {
@@ -48,8 +52,9 @@ const JournalScreen: React.FC = () => {
   const [currentPrompt, setCurrentPrompt] = useState(
     microPrompts[Math.floor(Math.random() * microPrompts.length)],
   );
-  const prevStickers = useRef(stickersUnlocked);
-
+  const [showJournal, setShowJournal] = useState(false);
+  const [journalsavemessage, setJournalSaveMessage] = useState(false);
+  const prevStickers = useRef<string[]>(stickersUnlocked);
   const rewardAnim = useSharedValue(0);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -72,15 +77,19 @@ const JournalScreen: React.FC = () => {
     try {
       const result = await dispatch(addJournalEntry({ entryText })).unwrap();
       setEntryText('');
-      // console.log(result.streak, result.entry, stickersUnlocked);
+      // Show journal reward
+      setJournalSaveMessage(true);
+      rewardAnim.value = 1;
 
-      // // Trigger reward animation
-      // rewardAnim.value = 1;
-      // setTimeout(() => (rewardAnim.value = 0), 1500);
+      setTimeout(() => {
+        rewardAnim.value = 0;
+        setJournalSaveMessage(false);
+      }, 1500);
 
-      // setCurrentPrompt(
-      //   microPrompts[Math.floor(Math.random() * microPrompts.length)],
-      // );
+      // Pick a new microPrompt
+      setCurrentPrompt(
+        microPrompts[Math.floor(Math.random() * microPrompts.length)],
+      );
     } catch (err) {
       console.log(err);
       Alert.alert('Error saving journal');
@@ -114,6 +123,7 @@ const JournalScreen: React.FC = () => {
       prevStickers.current = stickersUnlocked; // update ref
     }
   }, [stickersUnlocked]);
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       {/* Top Lottie */}
@@ -135,40 +145,24 @@ const JournalScreen: React.FC = () => {
       ))}
 
       {/* Micro Prompt */}
-      <View style={styles.promptContainer}>
-        <Text style={styles.promptText}>{currentPrompt}</Text>
-      </View>
+
+      <MicroPrompt text={currentPrompt} />
 
       {/* Sticker Progress */}
       {nextSticker && (
-        <View style={styles.progressWrapper}>
-          <View style={styles.progressContainer}>
-            <Animated.View
-              style={[styles.progressFill, { width: `${progress * 100}%` }]}
-            />
-          </View>
-          <Text style={styles.progressText}>
-            {streak.streakCount}/{nextSticker.requiredStreak} days to unlock
-            {nextSticker.name}
-          </Text>
-        </View>
+        <ProgressBar
+          streakCount={streak.streakCount}
+          nextSticker={nextSticker}
+        />
       )}
 
       {newSticker && (
-        <Animated.View style={[styles.rewardCard, animatedReward]}>
-          <Text style={styles.rewardText}>
-            Sticker Unlocked! {stickers.find(s => s.id === newSticker)?.name}
-          </Text>
-          <Image
-            source={stickers.find(s => s.id === newSticker)?.image}
-            style={{ width: 80, height: 80, marginTop: 10 }}
-            resizeMode="contain"
-          />
-        </Animated.View>
+        <StickerReward stickerId={newSticker} rewardAnim={rewardAnim} />
       )}
       {/* Journal Input */}
       <TextInput
         placeholder="Write your journal..."
+        placeholderTextColor="black"
         value={entryText}
         onChangeText={setEntryText}
         style={[styles.input, { minHeight: 120 }]}
@@ -176,40 +170,26 @@ const JournalScreen: React.FC = () => {
       />
 
       {/* Save Button */}
-      <Pressable
-        onPress={handleSubmit}
-        style={({ pressed }) => [
-          styles.submitButton,
-          { opacity: pressed ? 0.7 : 1, backgroundColor: Colors.primary },
-        ]}
-      >
-        <Text style={styles.submitText}>{loading ? 'Saving...' : 'Save'}</Text>
-      </Pressable>
-
-      <Pressable
-        onPress={() => navigation.navigate('Insight')}
-        style={({ pressed }) => [
-          styles.insightButton,
-          { opacity: pressed ? 0.7 : 1 },
-        ]}
-      >
-        <Text style={styles.insightButtonText}>View Insight</Text>
-      </Pressable>
+      <ActionPanel
+        onSave={handleSubmit}
+        onViewJournal={() => setShowJournal(prev => !prev)}
+        onViewInsight={() => navigation.navigate('Insight')}
+        loading={loading}
+        isJournalOpen={showJournal}
+      />
 
       {/* Reward Animation */}
-      <Animated.View style={[styles.rewardCard, animatedReward]}>
-        <Text style={styles.rewardText}>Journal Saved! Keep going!</Text>
-      </Animated.View>
+      {journalsavemessage && (
+        <Animated.View style={[styles.rewardCard, animatedReward]}>
+          <Text style={styles.rewardText}>Journal Saved! Keep going!</Text>
+        </Animated.View>
+      )}
 
       {/* Previous Entries */}
-      {entries.map((e: JournalEntry) => (
-        <View key={e.id} style={styles.entryCard}>
-          <Text style={styles.entryText}>{e.entryText}</Text>
-          <Text style={styles.entryDate}>
-            {e.createdAt.toLocaleDateString()}
-          </Text>
-        </View>
-      ))}
+      {showJournal &&
+        entries.map((e: JournalEntry) => (
+          <JournalEntryCard key={e.id} entry={e} />
+        ))}
     </ScrollView>
   );
 };
@@ -242,7 +222,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: 14,
-    padding: 15,
+    padding: 20,
     marginBottom: 18,
     backgroundColor: Colors.surface,
     textAlignVertical: 'top',
@@ -329,6 +309,18 @@ const styles = StyleSheet.create({
   },
   insightButtonText: {
     color: Colors.surface,
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  viewJournalButton: {
+    padding: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+    marginBottom: 25,
+    backgroundColor: Colors.accentLight,
+  },
+  viewJournalButtonText: {
+    color: Colors.textPrimary,
     fontWeight: 'bold',
     fontSize: 16,
   },
