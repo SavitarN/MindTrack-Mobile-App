@@ -226,6 +226,17 @@ const journalSlice = createSlice({
         (state, action: PayloadAction<Streak>) => {
           state.streak = action.payload;
           state.loading = false;
+
+          stickers.forEach(sticker => {
+            if (
+              action.payload.streakCount >= sticker.requiredStreak &&
+              !state.stickersUnlocked.includes(sticker.id)
+            ) {
+              state.stickersUnlocked.push(sticker.id);
+            }
+          });
+
+          state.loading = false;
         },
       )
       .addCase(fetchUserStreak.rejected, (state, action) => {

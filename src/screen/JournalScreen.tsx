@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ScrollView,
   Alert,
+  Image,
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../store';
@@ -27,7 +28,10 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
+import { useNavigation } from '@react-navigation/native';
 import { Colors } from '../constants/colors';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/AppNavigator';
 
 const JournalScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -38,18 +42,17 @@ const JournalScreen: React.FC = () => {
     stickersUnlocked,
   } = useSelector((state: RootState) => state.journal);
 
+  console.log('streak', streak);
   const [entryText, setEntryText] = useState('');
+  const [newSticker, setNewSticker] = useState<string | null>(null);
   const [currentPrompt, setCurrentPrompt] = useState(
     microPrompts[Math.floor(Math.random() * microPrompts.length)],
   );
+  const prevStickers = useRef(stickersUnlocked);
 
   const rewardAnim = useSharedValue(0);
-
-  // Next sticker progress
-  const nextSticker = stickers.find(s => !stickersUnlocked.includes(s.id));
-  const progress = nextSticker
-    ? Math.min(streak.streakCount / nextSticker.requiredStreak, 1)
-    : 1;
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   // Reward animation styles
   const animatedReward = useAnimatedStyle(() => ({
@@ -69,24 +72,48 @@ const JournalScreen: React.FC = () => {
     try {
       const result = await dispatch(addJournalEntry({ entryText })).unwrap();
       setEntryText('');
+      // console.log(result.streak, result.entry, stickersUnlocked);
 
-      // Trigger reward animation
-      rewardAnim.value = 1;
-      setTimeout(() => (rewardAnim.value = 0), 1500);
+      // // Trigger reward animation
+      // rewardAnim.value = 1;
+      // setTimeout(() => (rewardAnim.value = 0), 1500);
 
-      setCurrentPrompt(
-        microPrompts[Math.floor(Math.random() * microPrompts.length)],
-      );
+      // setCurrentPrompt(
+      //   microPrompts[Math.floor(Math.random() * microPrompts.length)],
+      // );
     } catch (err) {
       console.log(err);
       Alert.alert('Error saving journal');
     }
   };
+  // Next sticker progress
+  const nextSticker = stickers.find(
+    s =>
+      !stickersUnlocked.includes(s.id) && streak.streakCount < s.requiredStreak,
+  );
+  console.log('nextSticker', nextSticker);
+  const progress = nextSticker
+    ? Math.min(streak.streakCount / nextSticker.requiredStreak, 1)
+    : 1;
 
   useEffect(() => {
     dispatch(fetchJournalEntries());
     dispatch(fetchUserStreak());
   }, []);
+
+  useEffect(() => {
+    if (prevStickers.current.length < stickersUnlocked.length) {
+      const unlockedSticker = stickersUnlocked.at(-1) ?? null;
+      console.log('New Sticker unlocked', unlockedSticker);
+
+      // Trigger animation
+      setNewSticker(unlockedSticker);
+      rewardAnim.value = 1; // animate
+      setTimeout(() => (rewardAnim.value = 0), 3000);
+
+      prevStickers.current = stickersUnlocked; // update ref
+    }
+  }, [stickersUnlocked]);
   return (
     <ScrollView contentContainerStyle={styles.container}>
       {/* Top Lottie */}
@@ -127,21 +154,18 @@ const JournalScreen: React.FC = () => {
         </View>
       )}
 
-      {/* Unlocked Stickers */}
-      {stickersUnlocked.length > 0 && (
-        <View style={styles.unlockedStickerWrapper}>
-          {stickersUnlocked.map(id => {
-            const sticker = stickers.find(s => s.id === id);
-            if (!sticker) return null;
-            return (
-              <Text key={id} style={styles.stickerEmoji}>
-                {sticker.image}
-              </Text>
-            );
-          })}
-        </View>
+      {newSticker && (
+        <Animated.View style={[styles.rewardCard, animatedReward]}>
+          <Text style={styles.rewardText}>
+            Sticker Unlocked! {stickers.find(s => s.id === newSticker)?.name}
+          </Text>
+          <Image
+            source={stickers.find(s => s.id === newSticker)?.image}
+            style={{ width: 80, height: 80, marginTop: 10 }}
+            resizeMode="contain"
+          />
+        </Animated.View>
       )}
-
       {/* Journal Input */}
       <TextInput
         placeholder="Write your journal..."
@@ -160,6 +184,16 @@ const JournalScreen: React.FC = () => {
         ]}
       >
         <Text style={styles.submitText}>{loading ? 'Saving...' : 'Save'}</Text>
+      </Pressable>
+
+      <Pressable
+        onPress={() => navigation.navigate('Insight')}
+        style={({ pressed }) => [
+          styles.insightButton,
+          { opacity: pressed ? 0.7 : 1 },
+        ]}
+      >
+        <Text style={styles.insightButtonText}>View Insight</Text>
       </Pressable>
 
       {/* Reward Animation */}
@@ -285,6 +319,18 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: Colors.textSecondary,
     textAlign: 'right',
+  },
+  insightButton: {
+    padding: 16,
+    borderRadius: 16,
+    alignItems: 'center',
+    marginBottom: 25,
+    backgroundColor: Colors.primary,
+  },
+  insightButtonText: {
+    color: Colors.surface,
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 });
 
