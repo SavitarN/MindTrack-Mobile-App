@@ -5,6 +5,7 @@ export interface MeditationData {
   title: string;
   duration: string;
   image: ImageSourcePropType;
+  audioFile: string;
 }
 
 export const meditationData: MeditationData[] = [
@@ -13,18 +14,21 @@ export const meditationData: MeditationData[] = [
     title: 'Deep Breathing',
     duration: '10 min',
     image: require('../../assets/meditation-1.jpg'),
+    audioFile: 'breathing.mp3',
   },
   {
     id: '2',
     title: 'Body Scan',
     duration: '15 min',
     image: require('../../assets/meditation-2.jpg'),
+    audioFile: 'bodyscan.mp3',
   },
   {
     id: '3',
     title: 'Sleep Story',
     duration: '20 min',
     image: require('../../assets/meditation-3.jpg'),
+    audioFile: 'story.mp3',
   },
 ];
 

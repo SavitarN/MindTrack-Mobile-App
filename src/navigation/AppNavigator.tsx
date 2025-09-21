@@ -15,6 +15,8 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import JournalScreen from '../screen/JournalScreen';
 import InsightScreen from '../screen/InsightScreen';
 import SleepTrackerScreen from '../screen/SleepTrackerScreen';
+import TestSoundScreen from '../screen/TestSoundScreen';
+import MeditationPlayerScreen from '../screen/MeditationPlayerScreen';
 export type RootStackParamList = {
   Onboarding: undefined;
   Signup: undefined;
@@ -23,6 +25,7 @@ export type RootStackParamList = {
   Diary: undefined;
   Insight: undefined;
   Tabs: undefined;
+  MeditationPlayer: { trackId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -48,6 +51,7 @@ function AppTabs() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Journal" component={JournalScreen} />
       <Tab.Screen name="Sleep" component={SleepTrackerScreen} />
+
       {/* Remove Insight from here */}
     </Tab.Navigator>
   );
@@ -75,6 +79,10 @@ const AppNavigator: React.FC = () => {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={AppTabs} />
       <Stack.Screen name="Insight" component={InsightScreen} />
+      <Stack.Screen
+        name="MeditationPlayer"
+        component={MeditationPlayerScreen}
+      />
     </Stack.Navigator>
   );
 };
