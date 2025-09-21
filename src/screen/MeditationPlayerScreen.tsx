@@ -13,8 +13,10 @@ import Video from 'react-native-video';
 import { meditationData } from '../constants/meditation';
 import Sound from 'react-native-sound';
 import Icon from 'react-native-vector-icons/Feather';
-
+import { useSelector } from 'react-redux';
+import { RootState } from '../store';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { moodMessages } from '../constants/moodMessage';
 
 type RouteProps = RouteProp<RootStackParamList, 'MeditationPlayer'>;
 
@@ -22,7 +24,15 @@ export default function MeditationPlayerScreen() {
   const route = useRoute<RouteProps>();
   const { trackId } = route.params;
   const track = meditationData.find(t => t.id === trackId);
+  const { moods } = useSelector((state: RootState) => state.mood);
 
+  // Get the latest mood entry if it exists
+  const latestMood = moods.length > 0 ? moods[0] : null;
+  // Normalize mood key to lowercase
+  const moodKey = latestMood?.moodTag?.toLowerCase() || 'neutral';
+
+  // Get the message
+  const messageToShow = moodMessages[moodKey] || moodMessages['neutral'];
   const [isPlaying, setIsPlaying] = useState(false);
   const soundRef = useRef<Sound | null>(null);
 
@@ -92,8 +102,12 @@ export default function MeditationPlayerScreen() {
         muted
       />
       <View style={styles.overlay} />
+
       <View style={styles.container}>
         <Text style={styles.title}>{track?.title}</Text>
+        <View style={{ marginBottom: 20, paddingHorizontal: 20 }}>
+          <Text style={styles.moodText}>{messageToShow}</Text>
+        </View>
         <Animated.View style={[styles.circle, { transform: [{ scale }] }]} />
         <TouchableOpacity style={styles.playButton} onPress={handlePlayPause}>
           <Icon name={isPlaying ? 'pause' : 'play'} size={28} color="#fff" />
@@ -134,5 +148,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#6a5acd',
     padding: 20,
     borderRadius: 50,
+  },
+  moodText: {
+    color: '#fff',
+    fontSize: 16,
+    textAlign: 'center',
+    marginBottom: 20,
   },
 });
