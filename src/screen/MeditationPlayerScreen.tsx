@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { RouteProp, useRoute } from '@react-navigation/native';
-
+import Video from 'react-native-video';
 import { meditationData } from '../constants/meditation';
 import Sound from 'react-native-sound';
 import Icon from 'react-native-vector-icons/Feather';
@@ -77,11 +77,20 @@ export default function MeditationPlayerScreen() {
   });
 
   return (
-    <ImageBackground
-      source={track?.image}
-      style={styles.background}
-      blurRadius={10}
-    >
+    <View style={styles.background}>
+      <Video
+        source={
+          track?.id === '1'
+            ? require('../../assets/videos/breathing.mp4')
+            : track?.id === '2'
+            ? require('../../assets/videos/bodyscan.mp4')
+            : require('../../assets/videos/night.mp4')
+        }
+        style={StyleSheet.absoluteFill}
+        repeat
+        resizeMode="cover"
+        muted
+      />
       <View style={styles.overlay} />
       <View style={styles.container}>
         <Text style={styles.title}>{track?.title}</Text>
@@ -90,7 +99,7 @@ export default function MeditationPlayerScreen() {
           <Icon name={isPlaying ? 'pause' : 'play'} size={28} color="#fff" />
         </TouchableOpacity>
       </View>
-    </ImageBackground>
+    </View>
   );
 }
 

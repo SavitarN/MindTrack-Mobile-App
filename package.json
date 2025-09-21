@@ -40,6 +40,7 @@
     "react-native-svg": "^15.13.0",
     "react-native-track-player": "^5.0.0-alpha0-nightly-cad7f4b0cdea1ab20fd988debcfdbdced7907a39",
     "react-native-vector-icons": "^10.3.0",
+    "react-native-video": "^6.16.1",
     "react-native-worklets": "^0.5.1",
     "react-redux": "^9.2.0"
   },
