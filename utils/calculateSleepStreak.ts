@@ -1,19 +1,24 @@
 import { SleepLog } from '../src/store/SleepSlice';
 export const calculateStreak = (logs: SleepLog[]): number => {
-  if (!logs.length) return 0;
+  if (logs.length === 0) return 0;
 
+  // Sort logs by date descending
   const sorted = [...logs].sort((a, b) => (a.date < b.date ? 1 : -1));
-  let streak = 1;
-  let prevDate = new Date(sorted[0].date);
 
-  for (let i = 1; i < sorted.length; i++) {
-    const currentDate = new Date(sorted[i].date);
-    const diffDays =
-      (prevDate.getTime() - currentDate.getTime()) / (1000 * 60 * 60 * 24);
+  let streak = 0;
+  let today = new Date();
+  today.setHours(0, 0, 0, 0); // start of today
 
-    if (diffDays === 1) {
+  for (let i = 0; i < sorted.length; i++) {
+    const logDate = new Date(sorted[i].date);
+    logDate.setHours(0, 0, 0, 0);
+
+    const diffDays = Math.round(
+      (today.getTime() - logDate.getTime()) / (1000 * 60 * 60 * 24),
+    );
+
+    if (diffDays === streak) {
       streak++;
-      prevDate = currentDate;
     } else {
       break;
     }

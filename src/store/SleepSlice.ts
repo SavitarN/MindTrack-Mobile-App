@@ -58,16 +58,62 @@ export const addSleepLogToFirestore = createAsyncThunk(
       const user = auth().currentUser;
       if (!user) throw new Error('No user logged in');
 
-      const docRef = await firestore()
+      const docRef = firestore()
         .collection('users')
         .doc(user.uid)
         .collection('sleepLogs')
-        .add({
-          ...log,
-          createdAt: firestore.FieldValue.serverTimestamp(),
-        });
+        .doc(log.date);
 
-      return { ...log, id: docRef.id };
+      await docRef.set({
+        ...log,
+        createdAt: firestore.FieldValue.serverTimestamp(),
+      });
+
+      // Update sleep streak in stats
+      const statsRef = firestore()
+        .collection('users')
+        .doc(user.uid)
+        .collection('stats')
+        .doc('streak');
+      const statsDoc = await statsRef.get();
+      const statsData = statsDoc.exists ? statsDoc.data() : {};
+
+      const lastSleepDate = statsData?.streak?.sleepStreak?.lastSleepDate
+        ? statsData.streak.sleepStreak.lastSleepDate.toDate()
+        : null;
+      const today = new Date(log.date);
+
+      let sleepStreakCount = 1;
+      let longestSleepStreak =
+        statsData?.streak?.sleepStreak?.longestSleepStreak || 1;
+
+      if (lastSleepDate) {
+        const diff =
+          (today.getTime() - lastSleepDate.getTime()) / (1000 * 60 * 60 * 24);
+
+        if (diff === 1) {
+          sleepStreakCount =
+            (statsData.streak.sleepStreak.sleepStreakCount || 1) + 1;
+        } else if (diff > 1) {
+          sleepStreakCount = 1;
+        }
+
+        if (sleepStreakCount > longestSleepStreak) {
+          longestSleepStreak = sleepStreakCount;
+        }
+      }
+      await statsRef.set(
+        {
+          sleepStreak: {
+            lastSleepDate: firestore.Timestamp.fromDate(today),
+            sleepStreakCount,
+            longestSleepStreak,
+          },
+        },
+        { merge: true },
+      );
+
+      return { ...log, id: log.date };
     } catch (err: any) {
       return rejectWithValue(err.message);
     }
