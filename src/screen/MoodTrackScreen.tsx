@@ -26,6 +26,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { moodBackgrounds } from '../constants/moodBackground';
 import { moodMessages } from '../constants/moodMessage';
+import { setLastSelectedMood } from '../store/moodSlice';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -71,7 +72,7 @@ const MoodTrackScreen: React.FC = () => {
           selfieURL,
         }),
       ).unwrap();
-
+      dispatch(setLastSelectedMood(moodTag));
       setMoodTag(null);
       setNote('');
       setSelfie(null);
@@ -158,7 +159,9 @@ const MoodTrackScreen: React.FC = () => {
             {moodTags.map(m => (
               <TouchableOpacity
                 key={m.tag}
-                onPress={() => setMoodTag(m.tag)}
+                onPress={() => {
+                  setMoodTag(m.tag);
+                }}
                 style={[
                   styles.moodTag,
                   moodTag === m.tag && styles.moodTagSelected,
@@ -242,7 +245,7 @@ const MoodTrackScreen: React.FC = () => {
           <Modal
             visible={diaryVisible}
             animationType="slide"
-            presentationStyle="pageSheet" // iOS sheet-style
+            presentationStyle="pageSheet"
             onRequestClose={() => setDiaryVisible(false)}
           >
             <View style={{ flex: 1, backgroundColor: 'white' }}>
@@ -265,7 +268,9 @@ const MoodTrackScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  gradient: { flex: 1 },
+  gradient: {
+    flex: 1,
+  },
   container: {
     padding: 25,
   },

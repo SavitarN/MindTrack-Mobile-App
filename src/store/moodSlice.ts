@@ -12,12 +12,14 @@ export type Mood = {
 
 type MoodState = {
   moods: Mood[];
+  lastSelectedMood: string | null;
   loading: boolean;
   error: string | null;
 };
 
 const initialState: MoodState = {
   moods: [],
+  lastSelectedMood: null,
   loading: false,
   error: null,
 };
@@ -73,12 +75,17 @@ export const addMoodToFireStore = createAsyncThunk(
     }
   },
 );
+console.log('moods ', initialState.moods);
 const moodSlice = createSlice({
   name: 'mood',
   initialState,
   reducers: {
     clearMoods(state) {
       state.moods = [];
+      state.lastSelectedMood = null;
+    },
+    setLastSelectedMood(state, action: PayloadAction<string>) {
+      state.lastSelectedMood = action.payload;
     },
   },
   extraReducers: builder => {
@@ -117,5 +124,5 @@ const moodSlice = createSlice({
   },
 });
 
-export const { clearMoods } = moodSlice.actions;
+export const { clearMoods, setLastSelectedMood } = moodSlice.actions;
 export default moodSlice.reducer;

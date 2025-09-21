@@ -1,10 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import authReducer from './AuthSlice';
 import moodReducer from './moodSlice';
+import journalReducer from './JournalSlice';
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     mood: moodReducer,
+    journal: journalReducer,
   },
 });
 

@@ -13,17 +13,43 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import MoodTrackScreen from '../screen/MoodTrackScreen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import JournalScreen from '../screen/JournalScreen';
-import SelfieDiaryScreen from '../screen/SelfieDiaryScreen';
+import InsightScreen from '../screen/InsightScreen';
 export type RootStackParamList = {
   Onboarding: undefined;
   Signup: undefined;
   Login: undefined;
   Home: undefined;
   Diary: undefined;
+  Insight: undefined;
+  Tabs: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator();
+
+function AppTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: '#4CAF50',
+        tabBarInactiveTintColor: '#777',
+        tabBarIcon: ({ color, size }) => {
+          let iconName: string = 'home';
+          if (route.name === 'Home') iconName = 'home-outline';
+          else if (route.name === 'MoodTrack') iconName = 'mood-outline';
+          else if (route.name === 'Journal') iconName = 'book-outline';
+          return <Icon name={iconName} color={color} size={size} />;
+        },
+      })}
+    >
+      <Tab.Screen name="MoodTrack" component={MoodTrackScreen} />
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Journal" component={JournalScreen} />
+      {/* Remove Insight from here */}
+    </Tab.Navigator>
+  );
+}
 const AppNavigator: React.FC = () => {
   const { user, loading } = useSelector((state: RootState) => state.auth);
 
@@ -44,27 +70,10 @@ const AppNavigator: React.FC = () => {
     );
   }
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: '#4CAF50',
-        tabBarInactiveTintColor: '#777',
-        tabBarIcon: ({ color, size }) => {
-          let iconName: string = 'home';
-
-          if (route.name === 'Home') iconName = 'home-outline';
-          else if (route.name === 'MoodTrack') iconName = 'mood-outline';
-          else if (route.name === 'Journal') iconName = 'book-outline';
-
-          return <Icon name={iconName} color={color} size={size} />;
-        },
-      })}
-    >
-      <Tab.Screen name="MoodTrack" component={MoodTrackScreen} />
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Journal" component={JournalScreen} />
-      <Tab.Screen name="Diary" component={SelfieDiaryScreen} />
-    </Tab.Navigator>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Tabs" component={AppTabs} />
+      <Stack.Screen name="Insight" component={InsightScreen} />
+    </Stack.Navigator>
   );
 };
 
