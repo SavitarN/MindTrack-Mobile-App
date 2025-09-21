@@ -14,6 +14,7 @@ import MoodTrackScreen from '../screen/MoodTrackScreen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import JournalScreen from '../screen/JournalScreen';
 import InsightScreen from '../screen/InsightScreen';
+import SleepTrackerScreen from '../screen/SleepTrackerScreen';
 export type RootStackParamList = {
   Onboarding: undefined;
   Signup: undefined;
@@ -46,6 +47,7 @@ function AppTabs() {
       <Tab.Screen name="MoodTrack" component={MoodTrackScreen} />
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Journal" component={JournalScreen} />
+      <Tab.Screen name="Sleep" component={SleepTrackerScreen} />
       {/* Remove Insight from here */}
     </Tab.Navigator>
   );
