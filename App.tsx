@@ -6,6 +6,7 @@ import { store, AppDispatch } from './src/store';
 import auth from '@react-native-firebase/auth';
 import { setUser } from './src/store/AuthSlice';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { setupTrackPlayer } from './utils/trackPlayerSetup';
 const AuthListener: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -20,6 +21,9 @@ const AuthListener: React.FC = () => {
 };
 
 export default function App() {
+  useEffect(() => {
+    setupTrackPlayer().catch(e => console.log('TrackPlayer init error', e));
+  }, []);
   return (
     <Provider store={store}>
       <GestureHandlerRootView style={{ flex: 1 }}>

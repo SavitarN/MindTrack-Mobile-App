@@ -76,12 +76,12 @@ const InsightScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       {/* Background gradient */}
-      <LinearGradient
+      {/* <LinearGradient
         colors={['#a1c4fd', '#c2e9fb', '#fbc2eb']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFillObject}
-      />
+      /> */}
 
       <Text style={styles.heading}>View Insight For ?</Text>
 

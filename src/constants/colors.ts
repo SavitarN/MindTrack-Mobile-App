@@ -26,3 +26,31 @@ export const Colors = {
   // Shadows / Elevation (optional)
   shadow: 'rgba(0,0,0,0.1)',
 };
+
+export const NightColors = {
+  // Gradient Background
+  gradientStart: '#0f2027', // Deep dark blue
+  gradientMid: '#203a43', // Slightly lighter
+  gradientEnd: '#2c5364', // Soft teal blue
+
+  // Sleep Card
+  cardBackground: 'rgba(255,255,255,0.1)',
+  cardShadow: 'rgba(0,0,0,0.2)',
+
+  // Text Colors
+  title: '#ffffff',
+  subtitle: 'rgba(255,255,255,0.7)',
+  hoursText: '#ffffff',
+  logText: '#ffffff',
+  streakText: '#ffd369', // golden streak
+
+  // Buttons
+  logButtonBackground: '#6c63ff',
+  logButtonText: '#ffffff',
+
+  // Meditation Cards
+  overlay: 'rgba(0,0,0,0.3)',
+  playButtonBackground: 'rgba(0,0,0,0.5)',
+  meditationTitle: '#ffffff',
+  meditationDuration: 'rgba(255,255,255,0.8)',
+};
