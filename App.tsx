@@ -7,12 +7,20 @@ import auth from '@react-native-firebase/auth';
 import { setUser } from './src/store/AuthSlice';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { setupTrackPlayer } from './utils/trackPlayerSetup';
+import {
+  fetchJournalStreak,
+  fetchJournalEntries,
+} from './src/store/JournalSlice';
 const AuthListener: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged(currentUser => {
       dispatch(setUser(currentUser));
+      if (currentUser) {
+        dispatch(fetchJournalStreak());
+        dispatch(fetchJournalEntries());
+      }
     });
     return unsubscribe;
   }, [dispatch]);

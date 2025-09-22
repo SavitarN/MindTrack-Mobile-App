@@ -1,56 +1,58 @@
 // src/constants/colors.ts
 export const Colors = {
-  // Primary branding color
-  primary: '#27a567', // Deep green – calm & fresh, perfect for main buttons & highlights
-  primaryLight: '#5cc288', // Lighter green for hover states, cards, or subtle backgrounds
-  primaryDark: '#1f8c4d', // Darker green for headers, pressed buttons
+  // === Primary Branding ===
+  primary: '#27A567', // Main green – core brand, primary actions
+  primaryLight: '#5CC288', // Hover / card accents
+  primaryDark: '#1F8C4D', // Pressed states / headers
+  card: '#1e1e1e',
+  // === Accent / Secondary ===
+  accent: '#F6A560', // Uplifting orange – highlights, streaks
+  accentLight: '#F9C29B', // Charts / subtle accents
+  accentDark: '#D68242', // Pressed / hover
 
-  // Secondary / Accent colors
-  accent: '#f6a560', // Soft orange for highlights, badges, or streak indicators
-  accentLight: '#f9c29b', // Lighter orange for charts & subtle backgrounds
-  accentDark: '#d68242', // Darker orange for hover or pressed states
+  // === Backgrounds & Surfaces ===
+  background: '#F5F7FA', // App background
+  surface: '#FFFFFF', // Cards, modals, inputs
+  overlay: 'rgba(0,0,0,0.05)', // Light overlay for popups
 
-  // Neutral tones
-  background: '#f5f7fa', // Light gray background – calm & clean
-  surface: '#ffffff', // White for cards, modals, inputs
-  textPrimary: '#1f1f1f', // Dark gray/black for main text
-  textSecondary: '#6b6b6b', // Medium gray for hints, timestamps, subtitles
-  border: '#e0e0e0', // Light gray for borders, dividers
+  // === Text ===
+  textPrimary: '#1F1F1F', // Main text
+  textSecondary: '#6B6B6B', // Subtitles / hints
+  textTertiary: '#9E9E9E', // Disabled text
 
-  // Mood tags (optional)
-  moodHappy: '#FFD166', // Yellow – happy
-  moodCalm: '#06d6a0', // Teal – calm
-  moodSad: '#118ab2', // Blue – sad
-  moodStressed: '#ef476f', // Pink/Red – stressed
-
-  // Shadows / Elevation (optional)
+  // === Borders & Shadows ===
+  border: '#E0E0E0',
   shadow: 'rgba(0,0,0,0.1)',
-};
 
-export const NightColors = {
-  // Gradient Background
-  gradientStart: '#0f2027', // Deep dark blue
-  gradientMid: '#203a43', // Slightly lighter
-  gradientEnd: '#2c5364', // Soft teal blue
+  // === Mood Colors ===
+  moodHappy: '#FFD166',
+  moodCalm: '#06D6A0',
+  moodSad: '#118AB2',
+  moodStressed: '#EF476F',
+  moodNeutral: '#A8A8A8',
+  moodAnxious: '#FF9F1C',
 
-  // Sleep Card
-  cardBackground: 'rgba(255,255,255,0.1)',
-  cardShadow: 'rgba(0,0,0,0.2)',
+  // === Gradients (for cards / backgrounds) ===
+  gradientHappy: ['#FFD166', '#FFEDB5'],
+  gradientCalm: ['#06D6A0', '#3EB489'],
+  gradientSad: ['#118AB2', '#62B6CB'],
+  gradientStressed: ['#EF476F', '#FF7B95'],
 
-  // Text Colors
-  title: '#ffffff',
-  subtitle: 'rgba(255,255,255,0.7)',
-  hoursText: '#ffffff',
-  logText: '#ffffff',
-  streakText: '#ffd369', // golden streak
+  // === Buttons ===
+  buttonPrimary: '#27A567', // Default primary button bg
+  buttonPrimaryText: '#FFFFFF', // Text/icon color on primary button
+  buttonPrimaryPressed: '#1F8C4D', // Darker green when pressed
 
-  // Buttons
-  logButtonBackground: '#6c63ff',
-  logButtonText: '#ffffff',
+  buttonSecondary: '#F6A560', // Secondary button bg
+  buttonSecondaryText: '#FFFFFF', // Text/icon color on secondary button
+  buttonSecondaryPressed: '#D68242', // Darker orange when pressed
 
-  // Meditation Cards
-  overlay: 'rgba(0,0,0,0.3)',
-  playButtonBackground: 'rgba(0,0,0,0.5)',
-  meditationTitle: '#ffffff',
-  meditationDuration: 'rgba(255,255,255,0.8)',
+  // === Special UI Elements ===
+  streak: '#FFD369', // Golden streak indicator
+  reward: '#FFB800', // Reward badge or sticker highlights
+  notification: '#EF476F', // Alerts / urgent actions
+
+  meditationTitle: '#FFFFFF', // Text over image
+  meditationDuration: '#E0E0E0', // Subtle duration text
+  playButtonBackground: 'rgba(0,0,0,0.4)', // Semi-dark circle for play btn
 };

@@ -12,7 +12,7 @@ import Icon from 'react-native-vector-icons/Feather';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../store';
 import { addSleepLogToFirestore } from '../store/SleepSlice';
-import { NightColors } from '../constants/colors';
+import { Colors } from '../constants/colors';
 
 interface SleepLogModalProps {
   onClose: () => void;
@@ -126,14 +126,14 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
 
 const styles = StyleSheet.create({
   modalContainer: {
-    backgroundColor: NightColors.cardBackground,
+    backgroundColor: Colors.card,
     marginHorizontal: 20,
     borderRadius: 20,
     padding: 20,
     marginBottom: 20,
   },
   title: {
-    color: NightColors.title,
+    color: Colors.primary,
     fontSize: 18,
     fontWeight: '700',
     marginBottom: 12,
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   hoursText: {
-    color: NightColors.hoursText,
+    color: Colors.textPrimary,
     fontSize: 16,
     fontWeight: '600',
     marginVertical: 12,
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   saveButton: {
-    backgroundColor: NightColors.logButtonBackground,
+    backgroundColor: Colors.buttonSecondary,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 14,

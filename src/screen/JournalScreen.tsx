@@ -16,6 +16,7 @@ import journalAnimation from '../../assets/lottie/journal.json';
 import {
   addJournalEntry,
   fetchJournalEntries,
+  fetchJournalStreak,
   fetchUserStreak,
   JournalEntry,
 } from '../store/JournalSlice';
@@ -107,8 +108,8 @@ const JournalScreen: React.FC = () => {
 
   useEffect(() => {
     dispatch(fetchJournalEntries());
-    dispatch(fetchUserStreak());
-  }, []);
+    dispatch(fetchJournalStreak());
+  }, [dispatch]);
 
   useEffect(() => {
     if (prevStickers.current.length < stickersUnlocked.length) {

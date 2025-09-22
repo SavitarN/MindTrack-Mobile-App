@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Icon from 'react-native-vector-icons/Feather';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { NightColors } from '../constants/colors';
+import { Colors } from '../constants/colors';
 import {
   radius,
   strokeWidth,
@@ -31,6 +31,7 @@ export const SleepCard: React.FC<SleepCardProps> = ({
       style={styles.card}
     >
       <Text style={styles.title}>Tonight's Sleep</Text>
+
       <View style={styles.inner}>
         <View style={styles.circleContainer}>
           <Svg width={diameter} height={diameter}>
@@ -82,18 +83,18 @@ export const SleepCard: React.FC<SleepCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: NightColors.cardBackground,
+    backgroundColor: Colors.card, // replaces NightColors.cardBackground
     marginHorizontal: 20,
     borderRadius: 20,
     padding: 20,
-    shadowColor: NightColors.cardShadow,
+    shadowColor: Colors.shadow, // replaces NightColors.cardShadow
     shadowOpacity: 0.2,
     shadowRadius: 6,
     elevation: 4,
     marginBottom: 30,
   },
   title: {
-    color: NightColors.title,
+    color: Colors.surface, // replaces NightColors.title
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 16,
@@ -110,24 +111,24 @@ const styles = StyleSheet.create({
     padding: strokeWidth / 2,
   },
   hours: {
-    color: NightColors.hoursText,
+    color: Colors.surface, // replaces NightColors.hoursText
     fontSize: 18,
     fontWeight: '700',
     position: 'absolute',
   },
   logText: {
-    color: NightColors.logText,
+    color: Colors.textSecondary, // replaces NightColors.logText
     fontSize: 15,
     marginBottom: 4,
   },
   streakText: {
-    color: NightColors.streakText,
+    color: Colors.accent, // replaces NightColors.streakText
     fontSize: 15,
     marginTop: 6,
   },
   logButton: {
     flexDirection: 'row',
-    backgroundColor: NightColors.logButtonBackground,
+    backgroundColor: Colors.primary, // replaces NightColors.logButtonBackground
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 14,
@@ -135,9 +136,11 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   logButtonText: {
-    color: NightColors.logButtonText,
+    color: Colors.surface, // replaces NightColors.logButtonText
     fontWeight: '600',
     marginLeft: 6,
     fontSize: 16,
   },
 });
+
+export default SleepCard;
