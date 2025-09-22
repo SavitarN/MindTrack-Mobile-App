@@ -15,7 +15,7 @@ const SleepTrackerScreen: React.FC = () => {
   const [showSleepModal, setShowSleepModal] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
   const { logs, streak } = useSelector((state: RootState) => state.sleep);
-
+  console.log('sleep streak', streak);
   const todaysLog = logs.find(
     log => log.date === new Date().toISOString().split('T')[0],
   );
