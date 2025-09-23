@@ -28,7 +28,7 @@ export const signupUser = createAsyncThunk<
         email,
         password,
       );
-
+      await userCredential.user.updateProfile({ displayName: username });
       await firestore().collection('users').doc(userCredential.user.uid).set({
         username,
         email,
