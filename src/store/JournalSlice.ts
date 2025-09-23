@@ -42,8 +42,8 @@ const normalizeStreak = (data: any): Streak => ({
 });
 
 // Thunk: fetch user streak
-export const fetchUserStreak = createAsyncThunk(
-  'journal/fetchStreak',
+export const fetchJournalStreak = createAsyncThunk(
+  'journal/fetchJournalStreak',
   async () => {
     const user = auth().currentUser;
     if (!user) throw new Error('No user logged in');
@@ -52,7 +52,7 @@ export const fetchUserStreak = createAsyncThunk(
       .collection('users')
       .doc(user.uid)
       .collection('stats')
-      .doc('streak')
+      .doc('journalStreak')
       .get();
 
     return doc.exists ? normalizeStreak(doc.data()) : normalizeStreak(null);
@@ -60,6 +60,7 @@ export const fetchUserStreak = createAsyncThunk(
 );
 
 // Thunk: add journal entry & update streak
+// Thunk: add journal entry & update journal streak
 export const addJournalEntry = createAsyncThunk(
   'journal/add',
   async (
@@ -70,9 +71,10 @@ export const addJournalEntry = createAsyncThunk(
       const user = auth().currentUser;
       if (!user) throw new Error('No user logged in');
 
-      // get last selected mood from redux
+      // Get last selected mood from redux
       const state: any = getState();
       const lastMood = state.mood.lastSelectedMood ?? 'neutral';
+
       // Add journal entry
       const docRef = await firestore()
         .collection('users')
@@ -87,41 +89,54 @@ export const addJournalEntry = createAsyncThunk(
       const newDoc = await docRef.get();
       const data = newDoc.data();
 
-      // Update streak
+      // Update journal streak
       const streakRef = firestore()
         .collection('users')
         .doc(user.uid)
         .collection('stats')
-        .doc('streak');
+        .doc('journalStreak'); // separate doc
 
       const streakDoc = await streakRef.get();
-      let streak: Streak = streakDoc.exists
+      let journalStreak: Streak = streakDoc.exists
         ? normalizeStreak(streakDoc.data())
         : normalizeStreak(null);
 
       const today = new Date();
       const lastDate =
-        streak.lastJournalDate && streak.lastJournalDate.toDate
-          ? streak.lastJournalDate.toDate()
+        journalStreak.lastJournalDate && journalStreak.lastJournalDate.toDate
+          ? journalStreak.lastJournalDate.toDate()
           : null;
 
+      // Normalize dates to ignore time
+      const todayDate = new Date(today);
+      todayDate.setHours(0, 0, 0, 0);
+
       if (lastDate) {
-        const diffDays = Math.floor(
-          (today.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24),
-        );
+        const lastDateOnly = new Date(lastDate);
+        lastDateOnly.setHours(0, 0, 0, 0);
+
+        const diffDays =
+          (todayDate.getTime() - lastDateOnly.getTime()) /
+          (1000 * 60 * 60 * 24);
+
         if (diffDays === 1) {
-          streak.streakCount += 1; // consecutive day
+          journalStreak.streakCount += 1; // consecutive day
         } else if (diffDays > 1) {
-          streak.streakCount = 1; // streak broken
+          journalStreak.streakCount = 1; // streak broken
         }
+        // diffDays === 0 → same day, do not increment
       } else {
-        streak.streakCount = 1; // first entry
+        journalStreak.streakCount = 1; // first entry
       }
 
-      streak.lastJournalDate = firestore.Timestamp.fromDate(today);
-      streak.longestStreak = Math.max(streak.longestStreak, streak.streakCount);
+      journalStreak.lastJournalDate = firestore.Timestamp.fromDate(today);
+      journalStreak.longestStreak = Math.max(
+        journalStreak.longestStreak,
+        journalStreak.streakCount,
+      );
 
-      await streakRef.set(streak);
+      // Save updated journal streak
+      await streakRef.set(journalStreak);
 
       const createdAt = data?.createdAt?.toDate?.() ?? new Date();
 
@@ -132,13 +147,14 @@ export const addJournalEntry = createAsyncThunk(
           createdAt,
           mood: lastMood,
         } as JournalEntry,
-        streak,
+        streak: journalStreak,
       };
     } catch (err: any) {
       return rejectWithValue(err.message);
     }
   },
 );
+
 // Thunk: fetch journal entries
 export const fetchJournalEntries = createAsyncThunk(
   'journal/fetchEntries',
@@ -217,12 +233,12 @@ const journalSlice = createSlice({
       })
 
       // Fetch Streak
-      .addCase(fetchUserStreak.pending, state => {
+      .addCase(fetchJournalStreak.pending, state => {
         state.loading = true;
         state.error = null;
       })
       .addCase(
-        fetchUserStreak.fulfilled,
+        fetchJournalStreak.fulfilled,
         (state, action: PayloadAction<Streak>) => {
           state.streak = action.payload;
           state.loading = false;
@@ -239,9 +255,9 @@ const journalSlice = createSlice({
           state.loading = false;
         },
       )
-      .addCase(fetchUserStreak.rejected, (state, action) => {
+      .addCase(fetchJournalStreak.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Failed to fetch streak';
+        state.error = action.error.message || 'Failed to fetch journal streak';
       })
 
       .addCase(fetchJournalEntries.pending, state => {

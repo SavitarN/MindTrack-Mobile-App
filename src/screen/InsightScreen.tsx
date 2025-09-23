@@ -15,6 +15,7 @@ import popupAnimation from '../../assets/lottie/bird.json';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { moodTags } from '../constants/moodtags';
 import LinearGradient from 'react-native-linear-gradient';
+import { getGeminiInsight } from '../../utils/gminiInsight';
 const InsightScreen: React.FC = () => {
   const { entries } = useSelector((state: RootState) => state.journal);
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
@@ -38,7 +39,7 @@ const InsightScreen: React.FC = () => {
     transform: [{ scale: withSpring(rocketScale.value) }],
   }));
 
-  const generateInsight = () => {
+  const generateInsight = async () => {
     if (!selectedMood) {
       setInsightText('Please select a mood to generate insight.');
       setShowAnimation(true);
@@ -56,11 +57,21 @@ const InsightScreen: React.FC = () => {
       return;
     }
 
-    const aiInsight = generateInsightText(filtered, selectedMood);
-    setInsightText(aiInsight);
+    // Combine all entries into one text block
+    const combinedText = filtered.map(e => e.entryText).join('\n');
+
+    setInsightText('Generating insight...'); // show loading message
     setShowAnimation(true);
     cardOpacity.value = 1;
     cardScale.value = 1;
+
+    try {
+      const aiInsight = await getGeminiInsight(selectedMood, combinedText);
+      setInsightText(aiInsight);
+    } catch (err) {
+      console.error(err);
+      setInsightText('Could not generate insight. Try again later.');
+    }
 
     // Animate rocket
     rocketScale.value = 1.2;
@@ -137,12 +148,6 @@ const InsightScreen: React.FC = () => {
           </Animated.View>
 
           {/* Bird Lottie */}
-          <LottieView
-            source={popupAnimation}
-            autoPlay
-            loop={false}
-            style={styles.birdAnimation}
-          />
         </View>
       )}
     </View>
@@ -165,7 +170,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     marginBottom: 15,
-    color: '#fff',
+    color: 'black',
     textAlign: 'center',
     marginTop: 16,
   },

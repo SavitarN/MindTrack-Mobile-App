@@ -5,7 +5,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../store';
 import { fetchSleepLogs, addSleepLogToFirestore } from '../store/SleepSlice';
-import { NightColors } from '../constants/colors';
+import { Colors } from '../constants/colors';
 import { SleepCard } from '../components/SleepCard';
 import { MeditationCard } from '../components/MeditationCard';
 import { meditationData } from '../constants/meditation';
@@ -15,7 +15,7 @@ const SleepTrackerScreen: React.FC = () => {
   const [showSleepModal, setShowSleepModal] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
   const { logs, streak } = useSelector((state: RootState) => state.sleep);
-  console.log('sleep streak', streak);
+
   const todaysLog = logs.find(
     log => log.date === new Date().toISOString().split('T')[0],
   );
@@ -25,11 +25,7 @@ const SleepTrackerScreen: React.FC = () => {
   }, [dispatch]);
 
   return (
-    <View style={{ flex: 1 }}>
-      <LinearGradient
-        colors={['#0f2027', '#203a43', '#2c5364']}
-        style={{ flex: 1, ...StyleSheet.absoluteFillObject }}
-      />
+    <View style={{ flex: 1, backgroundColor: Colors.background }}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 80 }}
         showsVerticalScrollIndicator={false}
@@ -38,18 +34,8 @@ const SleepTrackerScreen: React.FC = () => {
           entering={FadeInDown.duration(700)}
           style={{ paddingHorizontal: 20, paddingTop: 50, marginBottom: 25 }}
         >
-          <Text
-            style={{
-              fontSize: 28,
-              fontWeight: '700',
-              color: NightColors.title,
-            }}
-          >
-            Recharge & Relax 🌙
-          </Text>
-          <Text
-            style={{ fontSize: 16, color: NightColors.subtitle, marginTop: 6 }}
-          >
+          <Text style={styles.title}>Recharge & Relax 🌙</Text>
+          <Text style={styles.subtitle}>
             Track your sleep and unwind with meditation
           </Text>
         </Animated.View>
@@ -77,17 +63,7 @@ const SleepTrackerScreen: React.FC = () => {
           />
         )}
 
-        <Text
-          style={{
-            fontSize: 20,
-            fontWeight: '700',
-            color: NightColors.title,
-            paddingHorizontal: 20,
-            marginBottom: 16,
-          }}
-        >
-          Guided Meditations
-        </Text>
+        <Text style={styles.sectionTitle}>Guided Meditations</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -101,5 +77,25 @@ const SleepTrackerScreen: React.FC = () => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  title: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: Colors.textPrimary, // Main heading – strong readable text
+  },
+  subtitle: {
+    fontSize: 16,
+    color: Colors.textSecondary, // Softer subtitle tone
+    marginTop: 6,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: Colors.textPrimary, // Section headers consistent with main text
+    paddingHorizontal: 20,
+    marginBottom: 16,
+  },
+});
 
 export default SleepTrackerScreen;

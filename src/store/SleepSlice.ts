@@ -49,6 +49,39 @@ export const fetchSleepLogs = createAsyncThunk(
     }
   },
 );
+export const fetchSleepStreak = createAsyncThunk(
+  'sleep/fetchStreak',
+  async () => {
+    const user = auth().currentUser;
+    if (!user) throw new Error('No user logged in');
+
+    const streakRef = firestore()
+      .collection('users')
+      .doc(user.uid)
+      .collection('stats')
+      .doc('streak'); // or 'sleepStreak' if you prefer a separate doc
+
+    const doc = await streakRef.get();
+
+    if (!doc.exists) {
+      // Default streak object
+      const defaultStreak = {
+        sleepStreak: {
+          lastSleepDate: null,
+          sleepStreakCount: 0,
+          longestSleepStreak: 0,
+        },
+      };
+      await streakRef.set(defaultStreak);
+      return 0; // streak is 0 days
+    }
+
+    // You might want to recalc streakCount if logs exist:
+    const data = doc.data();
+    const count = data?.sleepStreak?.sleepStreakCount ?? 0;
+    return count;
+  },
+);
 
 // Add a new sleep log
 export const addSleepLogToFirestore = createAsyncThunk(
@@ -156,6 +189,9 @@ const sleepSlice = createSlice({
       .addCase(fetchSleepLogs.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
+      })
+      .addCase(fetchSleepStreak.fulfilled, (state, action) => {
+        state.streak = action.payload;
       });
   },
 });

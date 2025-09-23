@@ -1,329 +1,193 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  Image,
-} from 'react-native';
+import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../store';
+import LinearGradient from 'react-native-linear-gradient';
 import LottieView from 'lottie-react-native';
-import journalAnimation from '../../assets/lottie/journal.json';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
 import {
-  addJournalEntry,
   fetchJournalEntries,
-  fetchUserStreak,
-  JournalEntry,
+  fetchJournalStreak,
+  addJournalEntry,
 } from '../store/JournalSlice';
-import { InfoCard } from '../components/InfoCard';
-import { infoCardContent } from '../constants/InfoCardsContent';
 import { microPrompts } from '../constants/microprompt';
 import { stickers } from '../constants/stickers';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-} from 'react-native-reanimated';
-import { useNavigation } from '@react-navigation/native';
 import { Colors } from '../constants/colors';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import journalAnimation from '../../assets/lottie/journal.json';
+
+import InfoCarousel from '../components/InfoCarosel';
 import MicroPrompt from '../components/MicroPrompt';
 import ProgressBar from '../components/ProgressBar';
 import StickerReward from '../components/StickerReward';
-import JournalEntryCard from '../components/JournalEntryCard';
-import ActionPanel from '../components/ActionPanel';
+import JournalModal from '../components/JournalModal';
+import JournalEntryList from '../components/JournalEntryList';
+
 const JournalScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
   const {
     entries = [],
-    loading,
     streak,
     stickersUnlocked,
   } = useSelector((state: RootState) => state.journal);
 
-  console.log('streak', streak);
   const [entryText, setEntryText] = useState('');
-  const [newSticker, setNewSticker] = useState<string | null>(null);
   const [currentPrompt, setCurrentPrompt] = useState(
     microPrompts[Math.floor(Math.random() * microPrompts.length)],
   );
   const [showJournal, setShowJournal] = useState(false);
+  const [newSticker, setNewSticker] = useState<string | null>(null);
   const [journalsavemessage, setJournalSaveMessage] = useState(false);
+
   const prevStickers = useRef<string[]>(stickersUnlocked);
-  const rewardAnim = useSharedValue(0);
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  // Reward animation styles
-  const animatedReward = useAnimatedStyle(() => ({
-    opacity: withTiming(rewardAnim.value, { duration: 400 }),
-    transform: [
-      { translateY: withTiming(rewardAnim.value ? 0 : 20) },
-      { scale: withTiming(rewardAnim.value ? 1.2 : 1) },
-    ],
-  }));
+  // Fetch entries & streak
+  useEffect(() => {
+    dispatch(fetchJournalEntries());
+    dispatch(fetchJournalStreak());
+  }, [dispatch]);
 
-  const handleSubmit = async () => {
-    if (!entryText.trim()) {
-      Alert.alert('Please write something!');
-      return;
+  useEffect(() => {
+    if (prevStickers.current.length < stickersUnlocked.length) {
+      setNewSticker(stickersUnlocked.at(-1) ?? null);
+      prevStickers.current = stickersUnlocked;
     }
+  }, [stickersUnlocked]);
 
+  const handleSave = async () => {
+    if (!entryText.trim()) return;
     try {
-      const result = await dispatch(addJournalEntry({ entryText })).unwrap();
+      await dispatch(addJournalEntry({ entryText })).unwrap();
       setEntryText('');
-      // Show journal reward
       setJournalSaveMessage(true);
-      rewardAnim.value = 1;
 
-      setTimeout(() => {
-        rewardAnim.value = 0;
-        setJournalSaveMessage(false);
-      }, 1500);
-
-      // Pick a new microPrompt
+      setTimeout(() => setJournalSaveMessage(false), 1500);
       setCurrentPrompt(
         microPrompts[Math.floor(Math.random() * microPrompts.length)],
       );
     } catch (err) {
       console.log(err);
-      Alert.alert('Error saving journal');
     }
   };
-  // Next sticker progress
+
   const nextSticker = stickers.find(
     s =>
       !stickersUnlocked.includes(s.id) && streak.streakCount < s.requiredStreak,
   );
-  console.log('nextSticker', nextSticker);
-  const progress = nextSticker
-    ? Math.min(streak.streakCount / nextSticker.requiredStreak, 1)
-    : 1;
-
-  useEffect(() => {
-    dispatch(fetchJournalEntries());
-    dispatch(fetchUserStreak());
-  }, []);
-
-  useEffect(() => {
-    if (prevStickers.current.length < stickersUnlocked.length) {
-      const unlockedSticker = stickersUnlocked.at(-1) ?? null;
-      console.log('New Sticker unlocked', unlockedSticker);
-
-      // Trigger animation
-      setNewSticker(unlockedSticker);
-      rewardAnim.value = 1; // animate
-      setTimeout(() => (rewardAnim.value = 0), 3000);
-
-      prevStickers.current = stickersUnlocked; // update ref
-    }
-  }, [stickersUnlocked]);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      {/* Top Lottie */}
-      <LottieView
-        source={journalAnimation}
-        autoPlay
-        loop
-        style={styles.lottie}
-      />
-
-      {/* Info Cards */}
-      {infoCardContent.map((card, index) => (
-        <InfoCard
-          key={card.text}
-          text={card.text}
-          color={card.color}
-          index={index}
+    <LinearGradient
+      colors={[Colors.primary + '20', Colors.background]}
+      style={{ flex: 1 }}
+    >
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        {/* Animation */}
+        <LottieView
+          source={journalAnimation}
+          autoPlay
+          loop
+          style={{
+            width: 250,
+            height: 250,
+            alignSelf: 'center',
+            marginBottom: 10,
+          }}
         />
-      ))}
 
-      {/* Micro Prompt */}
+        {/* Info */}
+        <View style={{ marginBottom: 24 }}>
+          <Text
+            style={{
+              fontSize: 20,
+              fontWeight: '700',
+              color: Colors.textPrimary,
+              marginBottom: 12,
+              textAlign: 'center',
+            }}
+          >
+            Why Journaling Matters
+          </Text>
+          <InfoCarousel />
+        </View>
 
-      <MicroPrompt text={currentPrompt} />
+        {/* Micro Prompt */}
+        <View style={{ marginBottom: 24 }}>
+          <MicroPrompt text={currentPrompt} />
+        </View>
 
-      {/* Sticker Progress */}
-      {nextSticker && (
-        <ProgressBar
-          streakCount={streak.streakCount}
-          nextSticker={nextSticker}
+        {/* Progress */}
+        {nextSticker && (
+          <View style={{ marginBottom: 24 }}>
+            <Text
+              style={{
+                fontSize: 20,
+                fontWeight: '700',
+                color: Colors.textPrimary,
+                marginBottom: 12,
+                textAlign: 'center',
+              }}
+            >
+              Your Progress
+            </Text>
+            <ProgressBar
+              streakCount={streak.streakCount}
+              nextSticker={nextSticker}
+            />
+          </View>
+        )}
+
+        {/* Sticker Reward */}
+        {newSticker && (
+          <StickerReward stickerId={newSticker} rewardAnim={{ value: 1 }} />
+        )}
+
+        {/* Journal Modal */}
+        <JournalModal
+          entryText={entryText}
+          setEntryText={setEntryText}
+          onSave={handleSave}
+          onToggleEntries={() => setShowJournal(prev => !prev)}
+          showJournal={showJournal}
+          onNavigateInsight={() => navigation.navigate('Insight')}
+          journalsavemessage={journalsavemessage}
         />
-      )}
 
-      {newSticker && (
-        <StickerReward stickerId={newSticker} rewardAnim={rewardAnim} />
-      )}
-      {/* Journal Input */}
-      <TextInput
-        placeholder="Write your journal..."
-        placeholderTextColor="black"
-        value={entryText}
-        onChangeText={setEntryText}
-        style={[styles.input, { minHeight: 120 }]}
-        multiline
-      />
-
-      {/* Save Button */}
-      <ActionPanel
-        onSave={handleSubmit}
-        onViewJournal={() => setShowJournal(prev => !prev)}
-        onViewInsight={() => navigation.navigate('Insight')}
-        loading={loading}
-        isJournalOpen={showJournal}
-      />
-
-      {/* Reward Animation */}
-      {journalsavemessage && (
-        <Animated.View style={[styles.rewardCard, animatedReward]}>
-          <Text style={styles.rewardText}>Journal Saved! Keep going!</Text>
-        </Animated.View>
-      )}
-
-      {/* Previous Entries */}
-      {showJournal &&
-        entries.map((e: JournalEntry) => (
-          <JournalEntryCard key={e.id} entry={e} />
-        ))}
-    </ScrollView>
+        {/* Journal Entries */}
+        {showJournal && <JournalEntryList entries={entries} />}
+      </ScrollView>
+    </LinearGradient>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = {
+  gradientContainer: {
+    flex: 1,
+  },
   container: {
-    padding: 20,
-    paddingBottom: 50,
-    backgroundColor: Colors.background,
+    padding: 16,
+    paddingBottom: 40,
   },
   lottie: {
-    width: 300,
-    height: 300,
+    width: 250,
+    height: 250,
     alignSelf: 'center',
-    marginBottom: 15,
+    marginBottom: 10,
   },
-  promptContainer: {
-    backgroundColor: Colors.accentLight,
-    padding: 14,
-    borderRadius: 14,
-    marginVertical: 18,
+  section: {
+    marginBottom: 24,
   },
-  promptText: {
-    fontSize: 18,
-    fontWeight: '600',
-    textAlign: 'center',
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '700',
     color: Colors.textPrimary,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 14,
-    padding: 20,
-    marginBottom: 18,
-    backgroundColor: Colors.surface,
-    textAlignVertical: 'top',
-    color: Colors.textPrimary,
-  },
-  submitButton: {
-    padding: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-    marginBottom: 25,
-  },
-  submitText: {
-    color: Colors.surface,
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  rewardCard: {
-    backgroundColor: Colors.accent,
-    padding: 14,
-    borderRadius: 16,
-    marginBottom: 20,
-    alignItems: 'center',
-  },
-  rewardText: {
-    color: Colors.surface,
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  progressWrapper: {
-    marginBottom: 18,
-  },
-  progressContainer: {
-    height: 12,
-    width: '100%',
-    backgroundColor: Colors.border,
-    borderRadius: 6,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: Colors.primary,
-    borderRadius: 6,
-  },
-  progressText: {
-    textAlign: 'center',
-    marginTop: 6,
-    color: Colors.textPrimary,
-    fontWeight: '600',
-  },
-  unlockedStickerWrapper: {
-    flexDirection: 'row',
-    marginBottom: 18,
-  },
-  stickerEmoji: {
-    fontSize: 28,
-    marginRight: 8,
-  },
-  entryCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 14,
-    padding: 20,
     marginBottom: 12,
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 7,
-    elevation: 3,
+    textAlign: 'center',
   },
-  entryText: {
-    fontSize: 16,
-    marginBottom: 6,
-    color: Colors.textPrimary,
-  },
-  entryDate: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    textAlign: 'right',
-  },
-  insightButton: {
-    padding: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-    marginBottom: 25,
-    backgroundColor: Colors.primary,
-  },
-  insightButtonText: {
-    color: Colors.surface,
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  viewJournalButton: {
-    padding: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-    marginBottom: 25,
-    backgroundColor: Colors.accentLight,
-  },
-  viewJournalButtonText: {
-    color: Colors.textPrimary,
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-});
+};
 
 export default JournalScreen;

@@ -8,12 +8,12 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Feather';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { NightColors } from '../constants/colors';
+
 import { MeditationData } from '../constants/meditation';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-
+import { Colors } from '../constants/colors';
 interface MeditationCardProps {
   data: MeditationData;
   delay?: number;
@@ -67,27 +67,30 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: NightColors.overlay,
+    backgroundColor: Colors.overlay, // subtle overlay for readability
     borderRadius: 18,
   },
   playButton: {
     position: 'absolute',
     top: 10,
     right: 10,
-    backgroundColor: NightColors.playButtonBackground,
+    backgroundColor: Colors.playButtonBackground, // soft overlay button
     padding: 10,
     borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   info: {
     padding: 16,
   },
   title: {
-    color: NightColors.meditationTitle,
+    color: Colors.meditationTitle, // soft dark title
     fontSize: 18,
     fontWeight: '700',
   },
   duration: {
-    color: NightColors.meditationDuration,
+    color: Colors.meditationSubtitle, // soft subtitle for duration
     marginTop: 4,
+    fontSize: 14,
   },
 });
