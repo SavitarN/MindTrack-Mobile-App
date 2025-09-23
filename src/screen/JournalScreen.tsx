@@ -46,19 +46,6 @@ const JournalScreen: React.FC = () => {
 
   const prevStickers = useRef<string[]>(stickersUnlocked);
 
-  // Fetch entries & streak
-  useEffect(() => {
-    dispatch(fetchJournalEntries());
-    dispatch(fetchJournalStreak());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (prevStickers.current.length < stickersUnlocked.length) {
-      setNewSticker(stickersUnlocked.at(-1) ?? null);
-      prevStickers.current = stickersUnlocked;
-    }
-  }, [stickersUnlocked]);
-
   const handleSave = async () => {
     if (!entryText.trim()) return;
     try {
@@ -80,60 +67,57 @@ const JournalScreen: React.FC = () => {
       !stickersUnlocked.includes(s.id) && streak.streakCount < s.requiredStreak,
   );
 
+  useEffect(() => {
+    if (newSticker) {
+      const timer = setTimeout(() => {
+        setNewSticker(null);
+      }, 2500);
+
+      return () => clearTimeout(timer);
+    }
+  }, [newSticker]);
+
+  useEffect(() => {
+    dispatch(fetchJournalEntries());
+    dispatch(fetchJournalStreak());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (prevStickers.current.length < stickersUnlocked.length) {
+      setNewSticker(stickersUnlocked.at(-1) ?? null);
+      prevStickers.current = stickersUnlocked;
+    }
+  }, [stickersUnlocked]);
+
   return (
     <LinearGradient
       colors={[Colors.primary + '20', Colors.background]}
-      style={{ flex: 1 }}
+      style={styles.gradientContainer}
     >
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
         {/* Animation */}
         <LottieView
           source={journalAnimation}
           autoPlay
           loop
-          style={{
-            width: 250,
-            height: 250,
-            alignSelf: 'center',
-            marginBottom: 10,
-          }}
+          style={styles.lottie}
         />
 
         {/* Info */}
-        <View style={{ marginBottom: 24 }}>
-          <Text
-            style={{
-              fontSize: 20,
-              fontWeight: '700',
-              color: Colors.textPrimary,
-              marginBottom: 12,
-              textAlign: 'center',
-            }}
-          >
-            Why Journaling Matters
-          </Text>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Why Journaling Matters</Text>
           <InfoCarousel />
         </View>
 
         {/* Micro Prompt */}
-        <View style={{ marginBottom: 24 }}>
+        <View style={styles.section}>
           <MicroPrompt text={currentPrompt} />
         </View>
 
         {/* Progress */}
         {nextSticker && (
-          <View style={{ marginBottom: 24 }}>
-            <Text
-              style={{
-                fontSize: 20,
-                fontWeight: '700',
-                color: Colors.textPrimary,
-                marginBottom: 12,
-                textAlign: 'center',
-              }}
-            >
-              Your Progress
-            </Text>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Your Progress</Text>
             <ProgressBar
               streakCount={streak.streakCount}
               nextSticker={nextSticker}
@@ -163,20 +147,19 @@ const JournalScreen: React.FC = () => {
     </LinearGradient>
   );
 };
-
-const styles = {
+const styles = StyleSheet.create({
   gradientContainer: {
     flex: 1,
   },
-  container: {
-    padding: 16,
+  scrollContainer: {
+    padding: 20,
     paddingBottom: 40,
   },
   lottie: {
     width: 250,
     height: 250,
     alignSelf: 'center',
-    marginBottom: 10,
+    marginBottom: 30,
   },
   section: {
     marginBottom: 24,
@@ -188,6 +171,6 @@ const styles = {
     marginBottom: 12,
     textAlign: 'center',
   },
-};
+});
 
 export default JournalScreen;

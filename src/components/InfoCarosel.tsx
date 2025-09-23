@@ -35,12 +35,21 @@ const InfoCarousel: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', marginBottom: 24 },
+  container: {
+    alignItems: 'center',
+    marginBottom: 24,
+    marginTop: 10,
+  },
   card: {
     backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 6,
   },
   image: {
     width: '80%',

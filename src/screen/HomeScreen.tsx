@@ -335,7 +335,10 @@ const HomeScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
   contentContainer: { paddingBottom: 40 },
   headerGradient: {
     borderBottomLeftRadius: 30,
@@ -343,13 +346,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-  header: { marginTop: 50 },
+  header: {
+    marginTop: 50,
+  },
   headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  greeting: { fontSize: 28, fontWeight: 'bold', color: Colors.textPrimary },
+  greeting: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: Colors.textPrimary,
+  },
   subGreeting: {
     fontSize: 16,
     color: Colors.textSecondary,
@@ -363,7 +372,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarText: { color: Colors.surface, fontSize: 20, fontWeight: 'bold' },
+  avatarText: {
+    color: Colors.surface,
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
   cardRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -371,7 +384,10 @@ const styles = StyleSheet.create({
     marginTop: -10,
     marginBottom: 30,
   },
-  cardContainer: { flex: 1, marginHorizontal: 5 },
+  cardContainer: {
+    flex: 1,
+    marginHorizontal: 5,
+  },
   card: {
     padding: 18,
     borderRadius: 20,
@@ -382,7 +398,10 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 5,
   },
-  cardIcon: { fontSize: 24, marginBottom: 8 },
+  cardIcon: {
+    fontSize: 24,
+    marginBottom: 8,
+  },
   cardTitle: {
     fontSize: 12,
     color: Colors.textSecondary,
@@ -395,9 +414,19 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: 'center',
   },
-  sectionHeader: { marginHorizontal: 20, marginBottom: 15 },
-  sectionTitle: { fontSize: 22, fontWeight: 'bold', color: Colors.textPrimary },
-  sectionSubtitle: { fontSize: 14, color: Colors.textSecondary },
+  sectionHeader: {
+    marginHorizontal: 20,
+    marginBottom: 15,
+  },
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: Colors.textPrimary,
+  },
+  sectionSubtitle: {
+    fontSize: 14,
+    color: Colors.textSecondary,
+  },
   quickActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -420,8 +449,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  actionIcon: { fontSize: 20, marginRight: 12 },
-  actionText: { color: Colors.textPrimary, fontWeight: '600', fontSize: 16 },
+  actionIcon: {
+    fontSize: 20,
+    marginRight: 12,
+  },
+  actionText: {
+    color: Colors.textPrimary,
+    fontWeight: '600',
+    fontSize: 16,
+  },
   insightsBox: {
     marginHorizontal: 20,
     borderRadius: 20,
@@ -432,8 +468,14 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 5,
   },
-  chartPlaceholder: { alignItems: 'center', paddingVertical: 20 },
-  chartIcon: { fontSize: 40, marginBottom: 10 },
+  chartPlaceholder: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  chartIcon: {
+    fontSize: 40,
+    marginBottom: 10,
+  },
   chartTitle: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -454,11 +496,28 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.primary + '20',
   },
-  statItem: { alignItems: 'center' },
-  statValue: { fontSize: 20, fontWeight: 'bold', color: Colors.textPrimary },
-  statLabel: { fontSize: 12, color: Colors.textSecondary, marginTop: 4 },
-  statDivider: { width: 1, height: 30, backgroundColor: Colors.primary + '30' },
-  logoutContainer: { marginHorizontal: 20, marginTop: 20 },
+  statItem: {
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: Colors.textPrimary,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    marginTop: 4,
+  },
+  statDivider: {
+    width: 1,
+    height: 30,
+    backgroundColor: Colors.primary + '30',
+  },
+  logoutContainer: {
+    marginHorizontal: 20,
+    marginTop: 20,
+  },
   logoutButton: {
     backgroundColor: Colors.surface,
     padding: 16,
@@ -470,9 +529,11 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  logoutText: { color: Colors.textSecondary, fontWeight: '600', fontSize: 16 },
+  logoutText: {
+    color: Colors.textSecondary,
+    fontWeight: '600',
+    fontSize: 16,
+  },
 });
-
-export default HomeScreen;
 
 export default HomeScreen;

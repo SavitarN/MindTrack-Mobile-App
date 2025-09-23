@@ -126,7 +126,7 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
 
 const styles = StyleSheet.create({
   modalContainer: {
-    backgroundColor: Colors.card,
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     borderRadius: 20,
     padding: 20,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   inputText: {
-    color: '#fff',
+    color: Colors.textPrimary,
     fontSize: 16,
   },
   hoursText: {
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   buttonText: {
-    color: '#fff',
+    color: Colors.buttonSecondaryText,
     fontWeight: '600',
   },
 });

@@ -30,6 +30,7 @@ const ChatBotScreen: React.FC = () => {
     (state: RootState) =>
       state.mood.lastSelectedMood ?? state.mood.moods[0]?.moodTag,
   );
+  const { user } = useSelector((state: RootState) => state.auth);
 
   const latestJournal: JournalEntry | null = useSelector((state: RootState) =>
     state.journal.entries.length > 0 ? state.journal.entries[0] : null,
@@ -116,13 +117,6 @@ const ChatBotScreen: React.FC = () => {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={80}
     >
-      {/* Background Image */}
-      <Image
-        source={require('../../assets/chat.png')}
-        style={styles.backgroundImage}
-        resizeMode="contain"
-      />
-
       <FlatList
         ref={flatListRef}
         data={messages}
@@ -141,7 +135,8 @@ const ChatBotScreen: React.FC = () => {
         <TextInput
           style={styles.input}
           value={input}
-          placeholder="Type your message..."
+          placeholder={`what's in your mind ?`}
+          placeholderTextColor="black"
           onChangeText={setInput}
         />
         <TouchableOpacity onPress={sendMessage} style={styles.sendBtn}>
@@ -153,17 +148,12 @@ const ChatBotScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
-  backgroundImage: {
-    position: 'absolute',
-    top: '30%', // adjust vertical placement
-    left: 0,
-    right: 0,
-    width: 150,
-    height: 150,
-    opacity: 0.08, // subtle blend
-    alignSelf: 'center',
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+    padding: 10,
   },
+
   messageContainer: {
     padding: 14,
     borderRadius: 18,
@@ -182,7 +172,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     alignSelf: 'flex-start',
   },
-  messageText: { color: Colors.textPrimary, fontSize: 16 },
+  messageText: {
+    color: Colors.textPrimary,
+    fontSize: 16,
+  },
   inputRow: {
     flexDirection: 'row',
     padding: 12,

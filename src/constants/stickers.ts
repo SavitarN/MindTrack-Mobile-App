@@ -27,7 +27,7 @@ export const stickers: Sticker[] = [
   {
     id: 'mastery_badge',
     name: 'Mastery Badge',
-    requiredStreak: 7,
+    requiredStreak: 4,
     image: require('../../assets/motivation_badge.png'),
   },
 ];

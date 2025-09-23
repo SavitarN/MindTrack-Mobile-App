@@ -67,15 +67,15 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.overlay, // subtle overlay for readability
+    backgroundColor: 'rgba(0,0,0,0.35)', // darker for better text contrast
     borderRadius: 18,
   },
   playButton: {
     position: 'absolute',
-    top: 10,
-    right: 10,
-    backgroundColor: Colors.playButtonBackground, // soft overlay button
-    padding: 10,
+    top: 12,
+    right: 12,
+    backgroundColor: 'rgba(255,255,255,0.25)', // brighter semi-transparent
+    padding: 12,
     borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
@@ -84,13 +84,14 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   title: {
-    color: Colors.meditationTitle, // soft dark title
-    fontSize: 18,
-    fontWeight: '700',
+    color: '#fff', // pure white for strong readability
+    fontSize: 20, // slightly larger
+    fontWeight: '800', // bolder weight
+    letterSpacing: 0.5,
   },
   duration: {
-    color: Colors.meditationSubtitle, // soft subtitle for duration
+    color: 'rgba(255,255,255,0.85)',
     marginTop: 4,
-    fontSize: 14,
+    fontSize: 15,
   },
 });
