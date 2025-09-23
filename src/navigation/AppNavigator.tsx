@@ -17,6 +17,7 @@ import InsightScreen from '../screen/InsightScreen';
 import SleepTrackerScreen from '../screen/SleepTrackerScreen';
 import TestSoundScreen from '../screen/TestSoundScreen';
 import MeditationPlayerScreen from '../screen/MeditationPlayerScreen';
+import ChatBotScreen from '../screen/ChatBotScreen';
 export type RootStackParamList = {
   Onboarding: undefined;
   Signup: undefined;
@@ -51,6 +52,7 @@ function AppTabs() {
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Journal" component={JournalScreen} />
       <Tab.Screen name="Sleep" component={SleepTrackerScreen} />
+      <Tab.Screen name="Chat" component={ChatBotScreen} />
 
       {/* Remove Insight from here */}
     </Tab.Navigator>
