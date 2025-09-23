@@ -1,8 +1,11 @@
 export const moodBackgrounds: Record<string, string[]> = {
-  happy: ['#FFF5BA', '#FFD97D'], // soft sunshine yellow → mellow orange
-  sad: ['#A3CEF1', '#6BAEDC'], // calm sky blue → medium blue
-  angry: ['#F7B7A3', '#F28C8C'], // muted coral → soft red (less aggressive)
-  relaxed: ['#D6EAF8', '#EAF2F8'], // very soft blue → pale blue-gray
-  anxious: ['#FFE3E3', '#FFD6D6'], // soft pink tones for anxious/tense mood
-  default: ['#C8D6E5', '#EAEAEA'], // neutral soft gray-blue → gentle neutral
+  happy: ['#FFD194', '#D1913C'], // Sunny gradient: warm yellow → golden orange
+  sad: ['#89F7FE', '#66A6FF'], // Calm gradient: light cyan → sky blue
+  angry: ['#FF416C', '#FF4B2B'], // Intense gradient: hot pink → deep red
+  relaxed: ['#A1FFCE', '#FAFFD1'], // Soft gradient: mint green → pastel yellow
+  anxious: ['#FBC2EB', '#A6C1EE'], // Tension-soothing: pink → lavender
+  neutral: ['#ECE9E6', '#FFFFFF'], // Minimalist neutral: light gray → white
+  excited: ['#FAD0C4', '#FFD1FF'], // Energetic gradient: soft pink → lilac
+  stressed: ['#FF7E5F', '#FEB47B'], // Stress-relief: coral → peach
+  default: ['#ECE9E6', '#FFFFFF'], // Safe fallback
 };

@@ -1,5 +1,5 @@
 // src/screen/HomeScreen.tsx
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -22,12 +22,40 @@ import Animated, {
   SlideInRight,
 } from 'react-native-reanimated';
 import { LinearGradient } from 'react-native-linear-gradient';
-
+import { fetchJournalStreak, fetchJournalEntries } from '../store/JournalSlice';
+import { fetchMoods } from '../store/moodSlice';
+import { fetchSleepLogs, fetchSleepStreak } from '../store/SleepSlice';
+import { stickers } from '../constants/stickers';
+import { Modal, Image, Pressable } from 'react-native';
+import { useState } from 'react';
 const { width } = Dimensions.get('window');
 
 const HomeScreen: React.FC = () => {
-  const { user } = useSelector((state: RootState) => state.auth);
   const dispatch = useDispatch<AppDispatch>();
+  // Redux state
+  const { user } = useSelector((state: RootState) => state.auth);
+  const { lastSelectedMood } = useSelector((state: RootState) => state.mood);
+  const { streak: sleepStreak } = useSelector(
+    (state: RootState) => state.sleep,
+  );
+  const { streak: journalStreak } = useSelector(
+    (state: RootState) => state.journal,
+  );
+  const [stickerModalVisible, setStickerModalVisible] = useState(false);
+
+  const journalStreakCount = useSelector(
+    (state: RootState) => state.journal.streak.streakCount,
+  );
+  const unlockedStickers = stickers.filter(
+    sticker => sticker.requiredStreak <= journalStreak.streakCount,
+  );
+  useEffect(() => {
+    dispatch(fetchMoods());
+    dispatch(fetchSleepLogs());
+    dispatch(fetchSleepStreak());
+    dispatch(fetchJournalStreak());
+    dispatch(fetchJournalEntries());
+  }, [dispatch]);
 
   const logout = async () => {
     try {
@@ -41,26 +69,28 @@ const HomeScreen: React.FC = () => {
   const quickActions = [
     { icon: '🎭', title: 'Mood Log', color: Colors.moodHappy },
     { icon: '📓', title: 'Journal', color: Colors.primary },
-    { icon: '🛏', title: 'Sleep Log', color: Colors.accent },
-    { icon: '🧘', title: 'Meditation', color: '#8E6CEF' },
+    { icon: '🛏', title: 'Sleep Log', color: Colors.secondary },
+    { icon: '🧘', title: 'Meditation', color: Colors.moodCalm },
   ];
 
   const summaryCards = [
     {
       title: 'Mood Today',
-      value: '😊 Happy',
+      value: lastSelectedMood ? lastSelectedMood : 'No mood yet',
       color: Colors.moodHappy,
       icon: '📈',
     },
     {
       title: 'Sleep Streak',
-      value: '3 days',
-      color: Colors.accent,
+      value: sleepStreak ? `${sleepStreak} days` : '0 days',
+      color: Colors.secondary,
       icon: '🔥',
     },
     {
       title: 'Journal Streak',
-      value: '5 days',
+      value: journalStreak?.streakCount
+        ? `${journalStreak.streakCount} days`
+        : '0 days',
       color: Colors.primary,
       icon: '✍️',
     },
@@ -83,11 +113,15 @@ const HomeScreen: React.FC = () => {
         >
           <View style={styles.headerContent}>
             <View>
-              <Text style={styles.greeting}>Hi Nischal 👋</Text>
+              <Text style={styles.greeting}>
+                Hi {user?.displayName || 'User'} 👋
+              </Text>
               <Text style={styles.subGreeting}>How are you feeling today?</Text>
             </View>
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>N</Text>
+              <Text style={styles.avatarText}>
+                {user?.displayName?.charAt(0) || 'N'}
+              </Text>
             </View>
           </View>
         </Animated.View>
@@ -140,6 +174,120 @@ const HomeScreen: React.FC = () => {
         </View>
       </Animated.View>
 
+      <Animated.View entering={FadeInUp.duration(600).delay(900)}>
+        <View style={{ marginHorizontal: 20, marginBottom: 30 }}>
+          <TouchableOpacity
+            style={{
+              backgroundColor: Colors.surface,
+              padding: 16,
+              borderRadius: 12,
+              alignItems: 'center',
+              shadowColor: Colors.shadow,
+              shadowOpacity: 0.1,
+              shadowRadius: 6,
+              shadowOffset: { width: 0, height: 2 },
+            }}
+            onPress={() => setStickerModalVisible(true)}
+          >
+            <Text
+              style={{
+                color: Colors.textPrimary,
+                fontWeight: '600',
+                fontSize: 16,
+              }}
+            >
+              Your Achievement Stickers 🏆
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </Animated.View>
+
+      <Modal
+        visible={stickerModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setStickerModalVisible(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingHorizontal: 20,
+          }}
+        >
+          <View
+            style={{
+              width: '100%',
+              backgroundColor: Colors.surface,
+              borderRadius: 20,
+              padding: 20,
+              maxHeight: '80%',
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 20,
+                fontWeight: 'bold',
+                color: Colors.textPrimary,
+                marginBottom: 20,
+                textAlign: 'center',
+              }}
+            >
+              Your Stickers
+            </Text>
+
+            {unlockedStickers.length === 0 ? (
+              <Text
+                style={{ textAlign: 'center', color: Colors.textSecondary }}
+              >
+                No stickers unlocked yet. Keep journaling! ✍️
+              </Text>
+            ) : (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                {unlockedStickers.map(sticker => (
+                  <View
+                    key={sticker.id}
+                    style={{ alignItems: 'center', marginRight: 20 }}
+                  >
+                    <Image
+                      source={sticker.image}
+                      style={{ width: 80, height: 80, borderRadius: 12 }}
+                      resizeMode="contain"
+                    />
+                    <Text
+                      style={{
+                        marginTop: 6,
+                        fontSize: 12,
+                        color: Colors.textPrimary,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {sticker.name}
+                    </Text>
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+
+            <Pressable
+              onPress={() => setStickerModalVisible(false)}
+              style={{
+                marginTop: 20,
+                backgroundColor: Colors.primary,
+                paddingVertical: 12,
+                borderRadius: 12,
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: Colors.surface, fontWeight: '600' }}>
+                Close
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
       {/* Insights Preview */}
       <Animated.View entering={FadeInUp.duration(600).delay(800)}>
         <View style={styles.sectionHeader}>
@@ -187,32 +335,21 @@ const HomeScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  contentContainer: {
-    paddingBottom: 40,
-  },
+  container: { flex: 1, backgroundColor: Colors.background },
+  contentContainer: { paddingBottom: 40 },
   headerGradient: {
     borderBottomLeftRadius: 30,
     borderBottomRightRadius: 30,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-  header: {
-    marginTop: 50,
-  },
+  header: { marginTop: 50 },
   headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  greeting: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: Colors.textPrimary,
-  },
+  greeting: { fontSize: 28, fontWeight: 'bold', color: Colors.textPrimary },
   subGreeting: {
     fontSize: 16,
     color: Colors.textSecondary,
@@ -226,11 +363,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarText: {
-    color: Colors.surface,
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
+  avatarText: { color: Colors.surface, fontSize: 20, fontWeight: 'bold' },
   cardRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -238,10 +371,7 @@ const styles = StyleSheet.create({
     marginTop: -10,
     marginBottom: 30,
   },
-  cardContainer: {
-    flex: 1,
-    marginHorizontal: 5,
-  },
+  cardContainer: { flex: 1, marginHorizontal: 5 },
   card: {
     padding: 18,
     borderRadius: 20,
@@ -252,10 +382,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 5,
   },
-  cardIcon: {
-    fontSize: 24,
-    marginBottom: 8,
-  },
+  cardIcon: { fontSize: 24, marginBottom: 8 },
   cardTitle: {
     fontSize: 12,
     color: Colors.textSecondary,
@@ -268,20 +395,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: 'center',
   },
-  sectionHeader: {
-    marginHorizontal: 20,
-    marginBottom: 15,
-  },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: Colors.textPrimary,
-    marginBottom: 4,
-  },
-  sectionSubtitle: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
+  sectionHeader: { marginHorizontal: 20, marginBottom: 15 },
+  sectionTitle: { fontSize: 22, fontWeight: 'bold', color: Colors.textPrimary },
+  sectionSubtitle: { fontSize: 14, color: Colors.textSecondary },
   quickActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -304,15 +420,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  actionIcon: {
-    fontSize: 20,
-    marginRight: 12,
-  },
-  actionText: {
-    color: Colors.textPrimary,
-    fontWeight: '600',
-    fontSize: 16,
-  },
+  actionIcon: { fontSize: 20, marginRight: 12 },
+  actionText: { color: Colors.textPrimary, fontWeight: '600', fontSize: 16 },
   insightsBox: {
     marginHorizontal: 20,
     borderRadius: 20,
@@ -323,14 +432,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 5,
   },
-  chartPlaceholder: {
-    alignItems: 'center',
-    paddingVertical: 20,
-  },
-  chartIcon: {
-    fontSize: 40,
-    marginBottom: 10,
-  },
+  chartPlaceholder: { alignItems: 'center', paddingVertical: 20 },
+  chartIcon: { fontSize: 40, marginBottom: 10 },
   chartTitle: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -351,28 +454,11 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.primary + '20',
   },
-  statItem: {
-    alignItems: 'center',
-  },
-  statValue: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: Colors.textPrimary,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    marginTop: 4,
-  },
-  statDivider: {
-    width: 1,
-    height: 30,
-    backgroundColor: Colors.primary + '30',
-  },
-  logoutContainer: {
-    marginHorizontal: 20,
-    marginTop: 20,
-  },
+  statItem: { alignItems: 'center' },
+  statValue: { fontSize: 20, fontWeight: 'bold', color: Colors.textPrimary },
+  statLabel: { fontSize: 12, color: Colors.textSecondary, marginTop: 4 },
+  statDivider: { width: 1, height: 30, backgroundColor: Colors.primary + '30' },
+  logoutContainer: { marginHorizontal: 20, marginTop: 20 },
   logoutButton: {
     backgroundColor: Colors.surface,
     padding: 16,
@@ -384,11 +470,9 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  logoutText: {
-    color: Colors.textSecondary,
-    fontWeight: '600',
-    fontSize: 16,
-  },
+  logoutText: { color: Colors.textSecondary, fontWeight: '600', fontSize: 16 },
 });
+
+export default HomeScreen;
 
 export default HomeScreen;

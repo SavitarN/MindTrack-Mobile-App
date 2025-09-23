@@ -67,27 +67,30 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.overlay,
+    backgroundColor: Colors.overlay, // subtle overlay for readability
     borderRadius: 18,
   },
   playButton: {
     position: 'absolute',
     top: 10,
     right: 10,
-    backgroundColor: Colors.playButtonBackground,
+    backgroundColor: Colors.playButtonBackground, // soft overlay button
     padding: 10,
     borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   info: {
     padding: 16,
   },
   title: {
-    color: Colors.meditationTitle,
+    color: Colors.meditationTitle, // soft dark title
     fontSize: 18,
     fontWeight: '700',
   },
   duration: {
-    color: Colors.meditationDuration,
+    color: Colors.meditationSubtitle, // soft subtitle for duration
     marginTop: 4,
+    fontSize: 14,
   },
 });

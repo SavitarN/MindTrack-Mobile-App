@@ -82,17 +82,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: Colors.surface, // white on dark gradient
+    color: Colors.textPrimary, // Main heading – strong readable text
   },
   subtitle: {
     fontSize: 16,
-    color: Colors.textTertiary,
+    color: Colors.textSecondary, // Softer subtitle tone
     marginTop: 6,
   },
   sectionTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: Colors.surface,
+    color: Colors.textPrimary, // Section headers consistent with main text
     paddingHorizontal: 20,
     marginBottom: 16,
   },

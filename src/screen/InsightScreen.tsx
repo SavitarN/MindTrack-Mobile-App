@@ -148,12 +148,6 @@ const InsightScreen: React.FC = () => {
           </Animated.View>
 
           {/* Bird Lottie */}
-          <LottieView
-            source={popupAnimation}
-            autoPlay
-            loop={false}
-            style={styles.birdAnimation}
-          />
         </View>
       )}
     </View>
