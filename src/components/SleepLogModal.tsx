@@ -11,7 +11,6 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import Icon from 'react-native-vector-icons/Feather';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../store';
-import { addSleepLogToFirestore } from '../store/SleepSlice';
 import { Colors } from '../constants/colors';
 
 interface SleepLogModalProps {
@@ -50,22 +49,34 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
     let diff = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
     setHours(parseFloat(diff.toFixed(2)));
   }, [bedTime, wakeTime]);
+
   return (
     <View style={styles.modalContainer}>
-      <Text style={styles.title}>Log Your Sleep</Text>
+      {/* Close Icon */}
+      <TouchableOpacity style={styles.closeIcon} onPress={onClose}>
+        <Icon name="x" size={24} color={Colors.textPrimary} />
+      </TouchableOpacity>
+
+      {/* Header */}
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>Log Your Sleep</Text>
+      </View>
 
       {/* Bedtime Picker */}
       <TouchableOpacity
         style={styles.inputButton}
         onPress={() => setShowBedPicker(true)}
       >
-        <Text style={styles.inputText}>
-          Bedtime:{' '}
-          {bedTime.toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
-        </Text>
+        <View style={styles.row}>
+          <Icon name="moon" size={20} color={Colors.textPrimary} />
+          <Text style={styles.inputText}>
+            Bedtime:{' '}
+            {bedTime.toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Text>
+        </View>
         <Icon name="clock" size={20} color="#fff" />
       </TouchableOpacity>
       {showBedPicker && (
@@ -86,13 +97,16 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
         style={styles.inputButton}
         onPress={() => setShowWakePicker(true)}
       >
-        <Text style={styles.inputText}>
-          Wake-up:{' '}
-          {wakeTime.toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
-        </Text>
+        <View style={styles.row}>
+          <Icon name="sunrise" size={20} color={Colors.textPrimary} />
+          <Text style={styles.inputText}>
+            Wake-up:{' '}
+            {wakeTime.toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </Text>
+        </View>
         <Icon name="clock" size={20} color="#fff" />
       </TouchableOpacity>
       {showWakePicker && (
@@ -109,7 +123,15 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
       )}
 
       {/* Hours display */}
-      <Text style={styles.hoursText}>Sleep Duration: {hours}h</Text>
+      <View style={styles.durationCard}>
+        <Icon
+          name="zap"
+          size={20}
+          color={Colors.primary}
+          style={{ marginRight: 8 }}
+        />
+        <Text style={styles.hoursText}>Sleep Duration: {hours}h</Text>
+      </View>
 
       {/* Buttons */}
       <View style={styles.buttonRow}>
@@ -131,51 +153,81 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 20,
     marginBottom: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 6,
+  },
+  closeIcon: {
+    position: 'absolute',
+    right: 14,
+    top: 14,
+    padding: 6,
+    zIndex: 10,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+    marginTop: 4,
   },
   title: {
     color: Colors.primary,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
-    marginBottom: 12,
+    marginLeft: 8,
   },
   inputButton: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    padding: 12,
-    borderRadius: 12,
-    marginVertical: 6,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    padding: 14,
+    borderRadius: 14,
+    marginVertical: 8,
   },
   inputText: {
     color: Colors.textPrimary,
     fontSize: 16,
+    marginLeft: 8,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  durationCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    padding: 14,
+    borderRadius: 14,
+    marginVertical: 16,
   },
   hoursText: {
     color: Colors.textPrimary,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '600',
-    marginVertical: 12,
   },
   buttonRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   cancelButton: {
-    backgroundColor: 'rgba(255,255,255,0.3)',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    paddingVertical: 12,
+    paddingHorizontal: 22,
+    borderRadius: 16,
   },
   saveButton: {
     backgroundColor: Colors.buttonSecondary,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 22,
+    borderRadius: 16,
   },
   buttonText: {
     color: Colors.buttonSecondaryText,
     fontWeight: '600',
+    fontSize: 16,
   },
 });
 

@@ -16,6 +16,7 @@ import { SleepCard } from '../components/SleepCard';
 import { MeditationCard } from '../components/MeditationCard';
 import { meditationData } from '../constants/meditation';
 import SleepConsistencyChart from '../components/SleepConsistencyChart';
+import SleepLogModal from '../components/SleepLogModal';
 
 const SleepTrackerScreen: React.FC = () => {
   const [showSleepModal, setShowSleepModal] = useState(false);
@@ -81,6 +82,13 @@ const SleepTrackerScreen: React.FC = () => {
               <Text style={styles.editButtonText}>Edit Today's Log</Text>
             </TouchableOpacity>
           )} */}
+
+          {showSleepModal && (
+            <SleepLogModal
+              onSave={handleSave}
+              onClose={() => setShowSleepModal(false)}
+            />
+          )}
 
           <SleepConsistencyChart logs={logs} />
 

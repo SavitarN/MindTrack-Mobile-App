@@ -55,16 +55,16 @@ function AppTabs() {
               iconName = 'home-outline';
               break;
             case 'MoodTrack':
-              iconName = 'emoticon-outline'; // happy face icon
+              iconName = 'emoticon-outline';
               break;
             case 'Journal':
               iconName = 'book-outline';
               break;
             case 'Sleep':
-              iconName = 'weather-night'; // moon icon
+              iconName = 'weather-night';
               break;
             case 'Chat':
-              iconName = 'chat-outline'; // chat bubble
+              iconName = 'chat-outline';
               break;
           }
 
