@@ -28,8 +28,16 @@ import { fetchSleepLogs, fetchSleepStreak } from '../store/SleepSlice';
 import { stickers } from '../constants/stickers';
 import { Modal, Image, Pressable } from 'react-native';
 import { useState } from 'react';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
+import { RootStackParamList } from '../navigation/AppNavigator';
+import WeekAtGlance from '../components/WeekAtGlance';
 const { width } = Dimensions.get('window');
 
+type HomeScreenNavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'Home'
+>;
 const HomeScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   // Redux state
@@ -41,6 +49,7 @@ const HomeScreen: React.FC = () => {
   const { streak: journalStreak } = useSelector(
     (state: RootState) => state.journal,
   );
+  const navigation = useNavigation<HomeScreenNavigationProp>();
   const [stickerModalVisible, setStickerModalVisible] = useState(false);
 
   const journalStreakCount = useSelector(
@@ -66,11 +75,21 @@ const HomeScreen: React.FC = () => {
     }
   };
 
-  const quickActions = [
-    { icon: '🎭', title: 'Mood Log', color: Colors.moodHappy },
-    { icon: '📓', title: 'Journal', color: Colors.primary },
-    { icon: '🛏', title: 'Sleep Log', color: Colors.secondary },
-    { icon: '🧘', title: 'Meditation', color: Colors.moodCalm },
+  const quickActions: {
+    icon: string;
+    title: string;
+    color: string;
+    screen: keyof RootStackParamList;
+  }[] = [
+    {
+      icon: '🎭',
+      title: 'Mood Log',
+      color: Colors.moodHappy,
+      screen: 'MoodTrack',
+    },
+    { icon: '📓', title: 'Journal', color: Colors.primary, screen: 'Journal' },
+    { icon: '🛏', title: 'Sleep Log', color: Colors.secondary, screen: 'Sleep' },
+    { icon: '💬', title: 'Chat', color: Colors.moodCalm, screen: 'Chat' },
   ];
 
   const summaryCards = [
@@ -114,7 +133,7 @@ const HomeScreen: React.FC = () => {
           <View style={styles.headerContent}>
             <View>
               <Text style={styles.greeting}>
-                Hi {user?.displayName || 'User'} 👋
+                Hi {user?.displayName || 'Nischal'} 👋
               </Text>
               <Text style={styles.subGreeting}>How are you feeling today?</Text>
             </View>
@@ -165,6 +184,7 @@ const HomeScreen: React.FC = () => {
             >
               <TouchableOpacity
                 style={[styles.actionButton, { borderLeftColor: action.color }]}
+                onPress={() => navigation.navigate(action.screen)}
               >
                 <Text style={styles.actionIcon}>{action.icon}</Text>
                 <Text style={styles.actionText}>{action.title}</Text>
@@ -290,36 +310,7 @@ const HomeScreen: React.FC = () => {
       </Modal>
       {/* Insights Preview */}
       <Animated.View entering={FadeInUp.duration(600).delay(800)}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Your Week at a Glance</Text>
-          <Text style={styles.sectionSubtitle}>Track your progress</Text>
-        </View>
-        <LinearGradient
-          colors={[Colors.primary + '15', Colors.surface]}
-          style={styles.insightsBox}
-        >
-          <View style={styles.chartPlaceholder}>
-            <Text style={styles.chartIcon}>📊</Text>
-            <Text style={styles.chartTitle}>Weekly Mood Chart</Text>
-            <Text style={styles.chartSubtitle}>Coming soon with analytics</Text>
-          </View>
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>78%</Text>
-              <Text style={styles.statLabel}>Positivity</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>6.2h</Text>
-              <Text style={styles.statLabel}>Avg Sleep</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>4/7</Text>
-              <Text style={styles.statLabel}>Active Days</Text>
-            </View>
-          </View>
-        </LinearGradient>
+        <WeekAtGlance />
       </Animated.View>
 
       {/* Logout Button */}
