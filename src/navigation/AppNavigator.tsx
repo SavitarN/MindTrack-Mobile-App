@@ -22,11 +22,19 @@ export type RootStackParamList = {
   Onboarding: undefined;
   Signup: undefined;
   Login: undefined;
-  Home: undefined;
+
   Diary: undefined;
   Insight: undefined;
   Tabs: undefined;
+  MoodTrack: undefined;
   MeditationPlayer: { trackId: string };
+
+  Home: undefined;
+  Mood: undefined;
+  Journal: undefined;
+  Sleep: undefined;
+  Meditation: undefined;
+  Chat: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -40,24 +48,40 @@ function AppTabs() {
         tabBarActiveTintColor: '#4CAF50',
         tabBarInactiveTintColor: '#777',
         tabBarIcon: ({ color, size }) => {
-          let iconName: string = 'home';
-          if (route.name === 'Home') iconName = 'home-outline';
-          else if (route.name === 'MoodTrack') iconName = 'mood-outline';
-          else if (route.name === 'Journal') iconName = 'book-outline';
+          let iconName = 'home-outline';
+
+          switch (route.name) {
+            case 'Home':
+              iconName = 'home-outline';
+              break;
+            case 'MoodTrack':
+              iconName = 'emoticon-outline'; // happy face icon
+              break;
+            case 'Journal':
+              iconName = 'book-outline';
+              break;
+            case 'Sleep':
+              iconName = 'weather-night'; // moon icon
+              break;
+            case 'Chat':
+              iconName = 'chat-outline'; // chat bubble
+              break;
+          }
+
           return <Icon name={iconName} color={color} size={size} />;
         },
       })}
     >
+      {/* Reorder tabs so Home is in the middle */}
       <Tab.Screen name="MoodTrack" component={MoodTrackScreen} />
-      <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Journal" component={JournalScreen} />
+      <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Sleep" component={SleepTrackerScreen} />
       <Tab.Screen name="Chat" component={ChatBotScreen} />
-
-      {/* Remove Insight from here */}
     </Tab.Navigator>
   );
 }
+
 const AppNavigator: React.FC = () => {
   const { user, loading } = useSelector((state: RootState) => state.auth);
 

@@ -12,7 +12,7 @@ import { onboardingData } from '../constants/onborading';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Colors } from '../constants/colors';
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Onboarding'>;
 
@@ -26,18 +26,21 @@ const OnBoardingScreen: React.FC<Props> = ({ navigation }) => {
       keyExtractor={item => item.key}
       renderItem={({ item, index }) => (
         <View style={styles.page}>
-          <LottieView
-            source={item.animation}
-            autoPlay
-            loop
-            style={styles.lottie}
-          />
-          <Text style={styles.title}>{item.title}</Text>
-          <Text style={styles.desc}>{item.description}</Text>
+          <View style={styles.content}>
+            <LottieView
+              source={item.animation}
+              autoPlay
+              loop
+              style={styles.lottie}
+            />
+            <Text style={styles.title}>{item.title}</Text>
+            <Text style={styles.desc}>{item.description}</Text>
+          </View>
+
           {index === onboardingData.length - 1 && (
             <TouchableOpacity
               style={styles.button}
-              onPress={() => navigation.replace('Login')} // Navigate to Login screen
+              onPress={() => navigation.replace('Login')}
             >
               <Text style={styles.buttonText}>Get Started</Text>
             </TouchableOpacity>
@@ -47,14 +50,19 @@ const OnBoardingScreen: React.FC<Props> = ({ navigation }) => {
     />
   );
 };
-
 const styles = StyleSheet.create({
   page: {
     width,
+    height, // full screen height
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'center', // center content vertically
     padding: 20,
     backgroundColor: Colors.background,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   lottie: {
     width: 250,
@@ -73,7 +81,8 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   button: {
-    marginTop: 30,
+    position: 'absolute', // fix button at bottom
+    bottom: 50,
     backgroundColor: Colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 25,
