@@ -9,13 +9,14 @@ import Animated, { FadeInUp } from 'react-native-reanimated';
 
 const { width } = Dimensions.get('window');
 
-// Map moods to numeric scores for chart
-const moodScoreMap: Record<string, number> = {
-  happy: 5,
-  calm: 4,
-  neutral: 3,
-  anxious: 2,
-  sad: 1,
+// Map moods to colors for dot representation
+const moodColorMap: Record<string, string> = {
+  happy: Colors.moodHappy,
+  calm: Colors.moodCalm,
+  neutral: Colors.textSecondary,
+  stressed: Colors.moodStressed,
+  angry: Colors.moodAngry,
+  sad: Colors.moodSad,
 };
 
 const WeekAtGlance: React.FC = () => {
@@ -32,20 +33,26 @@ const WeekAtGlance: React.FC = () => {
     return d.toISOString().split('T')[0]; // YYYY-MM-DD
   });
 
-  // Mood data
+  // Most frequent mood per day
   const moodData = last7Days.map(day => {
-    const entry = moods.find(m => {
+    const dayMoods = moods.filter(m => {
       const createdAtDate =
         m.createdAt instanceof Date ? m.createdAt : m.createdAt.toDate();
       return createdAtDate.toISOString().split('T')[0] === day;
     });
-    return entry ? moodScoreMap[entry.moodTag] : 0;
-  });
 
-  // Sleep data
-  const sleepData = last7Days.map(day => {
-    const log = sleepLogs.find(l => l.date === day);
-    return log ? log.hours : 0;
+    if (dayMoods.length === 0) return null;
+
+    const moodCount: Record<string, number> = {};
+    dayMoods.forEach(m => {
+      moodCount[m.moodTag] = (moodCount[m.moodTag] || 0) + 1;
+    });
+
+    const mostFreqMood = Object.keys(moodCount).reduce((a, b) =>
+      moodCount[a] > moodCount[b] ? a : b,
+    );
+
+    return mostFreqMood; // return mood string
   });
 
   // Journal data
@@ -65,53 +72,37 @@ const WeekAtGlance: React.FC = () => {
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.chartWrapper}>
             {/* Mood Chart */}
+            {/* Mood Chart */}
             <Text style={styles.chartTitle}>Mood Trend</Text>
-            <LineChart
-              data={{
-                labels: last7Days.map(d => d.slice(5)),
-                datasets: [{ data: moodData }],
-              }}
-              width={Math.max(width, last7Days.length * 50)}
-              height={180}
-              yAxisLabel=""
-              yAxisSuffix=""
-              yAxisInterval={1}
-              chartConfig={{
-                backgroundGradientFrom: Colors.surface,
-                backgroundGradientTo: Colors.surface,
-                decimalPlaces: 0,
-                color: () => Colors.moodHappy,
-                labelColor: () => Colors.textSecondary,
-                propsForDots: {
-                  r: '5',
-                  strokeWidth: '2',
-                  stroke: Colors.primary,
-                },
-              }}
-              style={styles.chartStyle}
-              renderDotContent={({ x, y, index }) => {
-                const moodEntry = moods.find(m => {
-                  const createdAtDate =
-                    m.createdAt instanceof Date
-                      ? m.createdAt
-                      : m.createdAt.toDate();
-                  return (
-                    createdAtDate.toISOString().split('T')[0] ===
-                    last7Days[index]
-                  );
-                });
-
+            <View style={styles.moodBarContainer}>
+              {moodData.map((mood, index) => {
                 return (
-                  moodEntry && (
-                    <Text
-                      style={[styles.dotLabel, { left: x - 10, top: y - 20 }]}
+                  <View key={index} style={styles.moodBarWrapper}>
+                    <View
+                      style={{
+                        width: 30,
+                        height: 40, // fixed height
+                        borderRadius: 6,
+                        backgroundColor: mood
+                          ? moodColorMap[mood]
+                          : Colors.textSecondary,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
                     >
-                      {moodEntry.moodTag}
+                      {mood && (
+                        <Text style={{ color: Colors.surface, fontSize: 12 }}>
+                          {mood[0].toUpperCase()} {/* first letter or emoji */}
+                        </Text>
+                      )}
+                    </View>
+                    <Text style={styles.dayLabel}>
+                      {last7Days[index].slice(5)}
                     </Text>
-                  )
+                  </View>
                 );
-              }}
-            />
+              })}
+            </View>
 
             {/* Journal Chart */}
             <Text style={styles.chartTitle}>Journal Activity</Text>
@@ -133,6 +124,7 @@ const WeekAtGlance: React.FC = () => {
                 labelColor: () => Colors.textSecondary,
               }}
               style={styles.chartStyle}
+              showValuesOnTopOfBars={true} // small numbers above bars
             />
           </View>
         </ScrollView>
@@ -163,10 +155,20 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     marginBottom: 20,
   },
-  dotLabel: {
-    position: 'absolute',
-    fontSize: 12,
-    color: Colors.textPrimary,
+  moodBarContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+  },
+  moodBarWrapper: {
+    alignItems: 'center',
+    marginHorizontal: 5,
+  },
+  dayLabel: {
+    marginTop: 4,
+    fontSize: 10,
+    color: Colors.textSecondary,
   },
 });
 
