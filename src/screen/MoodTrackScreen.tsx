@@ -1,32 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
-  TouchableOpacity,
+  ScrollView,
   TextInput,
   Image,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Pressable,
-  Modal,
   KeyboardAvoidingView,
   Platform,
   Dimensions,
+  Alert,
+  Pressable,
+  StyleSheet,
 } from 'react-native';
-import auth from '@react-native-firebase/auth';
-import { moodTags } from '../constants/moodtags';
-import LottieView from 'lottie-react-native';
-import MoodTrackerAnimation from '../../assets/lottie/moodtracker.json';
-import { Colors } from '../constants/colors';
-import { pickImage } from '../../utils/imageUtils';
-import { uploadToCloudinary } from '../../utils/cloudinary';
-import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '../store';
-import { addMoodToFireStore, setLastSelectedMood } from '../store/moodSlice';
 import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-vector-icons/Ionicons';
-import { moodMessages } from '../constants/moodMessage';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -35,7 +21,22 @@ import Animated, {
   withSequence,
   withDelay,
 } from 'react-native-reanimated';
-import SelfieDiaryScreen from './SelfieDiaryScreen';
+import LottieView from 'lottie-react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import auth from '@react-native-firebase/auth';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../store';
+import { moodTags } from '../constants/moodtags';
+import { Colors } from '../constants/colors';
+import MoodTrackerAnimation from '../../assets/lottie/moodtracker.json';
+import { pickImage } from '../../utils/imageUtils';
+import { uploadToCloudinary } from '../../utils/cloudinary';
+import { addMoodToFireStore, setLastSelectedMood } from '../store/moodSlice';
+import { moodMessages } from '../constants/moodMessage';
+import MoodTagButton from '../components/MoodTagButton';
+import ActionButton from '../components/ActionButton';
+import SuccessMessage from '../components/SuccessMessage';
+import DiaryModal from '../components/DiaryModal';
 
 const { width } = Dimensions.get('window');
 
@@ -79,12 +80,12 @@ const MoodTrackScreen: React.FC = () => {
     try {
       setSaving(true);
       buttonScale.value = withSpring(0.95);
-      let selfieURL = null;
-      if (selfie) selfieURL = await uploadToCloudinary(selfie);
 
+      let selfieURL = selfie ? await uploadToCloudinary(selfie) : null;
       await dispatch(addMoodToFireStore({ moodTag, note, selfieURL })).unwrap();
       dispatch(setLastSelectedMood(moodTag));
       setSuccessMessage(moodMessages[moodTag] || 'Mood saved successfully!');
+
       setTimeout(() => {
         messageAnim.value = withSequence(
           withSpring(1),
@@ -130,11 +131,9 @@ const MoodTrackScreen: React.FC = () => {
   }));
 
   useEffect(() => {
-    if (moodTag) {
-      sectionAnim.value = withDelay(200, withTiming(1, { duration: 600 }));
-    } else {
-      sectionAnim.value = withTiming(0, { duration: 400 });
-    }
+    sectionAnim.value = moodTag
+      ? withDelay(200, withTiming(1, { duration: 600 }))
+      : withTiming(0, { duration: 400 });
   }, [moodTag]);
 
   return (
@@ -170,21 +169,14 @@ const MoodTrackScreen: React.FC = () => {
               contentContainerStyle={styles.moodTagsRow}
             >
               {moodTags.map(m => (
-                <Animated.View
+                <MoodTagButton
                   key={m.tag}
-                  style={[moodTagAnimatedStyle, styles.moodTagWrapper]}
-                >
-                  <TouchableOpacity
-                    onPress={() => setMoodTag(m.tag)}
-                    style={[
-                      styles.moodTag,
-                      moodTag === m.tag && styles.moodTagSelected,
-                    ]}
-                  >
-                    <Text style={styles.moodEmoji}>{m.emoji}</Text>
-                  </TouchableOpacity>
-                  <Text style={styles.moodLabel}>{m.tag}</Text>
-                </Animated.View>
+                  tag={m.tag}
+                  emoji={m.emoji}
+                  selected={moodTag === m.tag}
+                  onPress={() => setMoodTag(m.tag)}
+                  animatedStyle={moodTagAnimatedStyle}
+                />
               ))}
             </ScrollView>
 
@@ -217,7 +209,7 @@ const MoodTrackScreen: React.FC = () => {
                   style={[styles.selfieContainer, selfieAnimatedStyle]}
                 >
                   <Image source={{ uri: selfie }} style={styles.selfie} />
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.removeSelfieButton}
                     onPress={() => setSelfie(null)}
                   >
@@ -226,57 +218,40 @@ const MoodTrackScreen: React.FC = () => {
                       size={24}
                       color={Colors.surface}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </Animated.View>
               )}
 
               <View style={styles.btnContainer}>
-                <Animated.View style={buttonAnimatedStyle}>
-                  <Pressable
-                    onPress={handlePickImage}
-                    style={[styles.button, styles.secondaryButton]}
-                  >
-                    <Icon name="camera" size={22} color={Colors.textPrimary} />
-                    <Text style={styles.buttonText}>
-                      {selfie ? 'Retake' : 'Add Selfie'}
-                    </Text>
-                  </Pressable>
-                </Animated.View>
-
-                <Animated.View style={buttonAnimatedStyle}>
-                  <Pressable
-                    onPress={submitMood}
-                    disabled={loading || saving}
-                    style={[
-                      styles.button,
-                      styles.secondaryButton,
-                      (loading || saving) && styles.buttonDisabled,
-                    ]}
-                  >
-                    <Icon
-                      name={
-                        saving
-                          ? 'cloud-upload'
-                          : loading
-                          ? 'time'
-                          : 'checkmark-circle'
-                      }
-                      size={22}
-                      color={Colors.textPrimary}
-                    />
-                    <Text style={styles.buttonText}>
-                      {saving
-                        ? 'Uploading...'
-                        : loading
-                        ? 'Saving...'
-                        : 'Save Mood'}
-                    </Text>
-                  </Pressable>
-                </Animated.View>
+                <ActionButton
+                  onPress={handlePickImage}
+                  text={selfie ? 'Retake' : 'Add Selfie'}
+                  iconName="camera"
+                  animatedStyle={buttonAnimatedStyle}
+                />
+                <ActionButton
+                  onPress={submitMood}
+                  text={
+                    saving
+                      ? 'Uploading...'
+                      : loading
+                      ? 'Saving...'
+                      : 'Save Mood'
+                  }
+                  iconName={
+                    saving
+                      ? 'cloud-upload'
+                      : loading
+                      ? 'time'
+                      : 'checkmark-circle'
+                  }
+                  animatedStyle={buttonAnimatedStyle}
+                  disabled={loading || saving}
+                />
               </View>
             </Animated.View>
 
-            {/* Diary Button inside ScrollView */}
+            {/* Diary Button */}
             <View style={styles.diaryWrapper}>
               <Pressable
                 onPress={() => setDiaryVisible(true)}
@@ -290,44 +265,43 @@ const MoodTrackScreen: React.FC = () => {
           </ScrollView>
         </LinearGradient>
 
-        {/* Success Message */}
         {successMessage && (
-          <Animated.View style={[styles.successMessage, messageAnimatedStyle]}>
-            <Icon name="checkmark-circle" size={28} color={Colors.surface} />
-            <Text style={styles.successMessageText}>{successMessage}</Text>
-          </Animated.View>
+          <SuccessMessage
+            message={successMessage}
+            animatedStyle={messageAnimatedStyle}
+          />
         )}
 
-        {/* Diary Modal */}
-        <Modal
+        <DiaryModal
           visible={diaryVisible}
-          animationType="slide"
-          onRequestClose={() => setDiaryVisible(false)}
-        >
-          <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Mood Diary</Text>
-              <Pressable
-                onPress={() => setDiaryVisible(false)}
-                style={styles.closeButton}
-              >
-                <Icon name="close" size={28} color={Colors.textPrimary} />
-              </Pressable>
-            </View>
-            <SelfieDiaryScreen />
-          </View>
-        </Modal>
+          onClose={() => setDiaryVisible(false)}
+        />
       </View>
     </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
-  keyboardAvoidingView: { flex: 1 },
-  container: { flex: 1 },
-  scrollContainer: { flexGrow: 1, padding: 25, paddingBottom: 180 },
-  header: { alignItems: 'center', marginBottom: 30 },
-  animation: { width: 180, height: 180, marginBottom: 20 },
+  keyboardAvoidingView: {
+    flex: 1,
+  },
+  container: {
+    flex: 1,
+  },
+  scrollContainer: {
+    flexGrow: 1,
+    padding: 25,
+    paddingBottom: 180,
+  },
+  header: {
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  animation: {
+    width: 180,
+    height: 180,
+    marginBottom: 20,
+  },
   heading: {
     fontSize: 32,
     fontWeight: '700',
@@ -345,32 +319,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
   },
-  moodTagWrapper: { marginHorizontal: 10 },
-  moodTag: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: Colors.surface + '30',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
+  formSection: {
+    marginTop: 20,
   },
-  moodTagSelected: {
-    transform: [{ scale: 1.15 }],
-    borderColor: Colors.surface + '60',
+  inputContainer: {
+    position: 'relative',
+    marginBottom: 20,
   },
-  moodEmoji: { fontSize: 28, color: Colors.textSecondary },
-  moodLabel: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    marginTop: 4,
-    textAlign: 'center',
-    fontWeight: '500',
+  inputIcon: {
+    position: 'absolute',
+    left: 15,
+    top: 18,
+    zIndex: 1,
   },
-  formSection: { marginTop: 20 },
-  inputContainer: { position: 'relative', marginBottom: 20 },
-  inputIcon: { position: 'absolute', left: 15, top: 18, zIndex: 1 },
   noteInput: {
     borderWidth: 2,
     borderRadius: 20,
@@ -407,24 +368,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 15,
   },
-  button: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 25,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
+  diaryWrapper: {
+    marginTop: 70,
   },
-  secondaryButton: { borderWidth: 1, borderColor: 'gray' },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: {
-    color: Colors.textSecondary,
-    fontWeight: '600',
-    fontSize: 16,
-    marginLeft: 8,
-  },
-  diaryWrapper: { marginTop: 70 },
   diaryButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -439,34 +385,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginHorizontal: 15,
   },
-  successMessage: {
-    position: 'absolute',
-    top: 60,
-    alignSelf: 'center',
-    backgroundColor: Colors.primary,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 15,
-    paddingHorizontal: 25,
-    borderRadius: 25,
-  },
-  successMessageText: {
-    color: Colors.surface,
-    fontWeight: '600',
-    fontSize: 16,
-    marginLeft: 10,
-  },
-  modalContainer: { flex: 1, backgroundColor: Colors.background },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.textSecondary + '20',
-  },
-  modalTitle: { fontSize: 24, fontWeight: '700', color: Colors.textPrimary },
-  closeButton: { padding: 5 },
 });
 
 export default MoodTrackScreen;
