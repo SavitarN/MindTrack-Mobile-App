@@ -24,7 +24,10 @@ const DiaryModal: React.FC<Props> = ({ visible, onClose }) => (
 );
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -33,8 +36,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.textSecondary + '20',
   },
-  title: { fontSize: 24, fontWeight: '700', color: Colors.textPrimary },
-  closeButton: { padding: 5 },
+  title: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: Colors.textPrimary,
+  },
+  closeButton: {
+    padding: 5,
+  },
 });
 
 export default DiaryModal;

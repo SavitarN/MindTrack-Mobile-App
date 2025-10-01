@@ -1,4 +1,3 @@
-// src/screens/SelfieDiaryScreen.tsx
 import React, { useEffect } from 'react';
 import {
   View,
@@ -75,12 +74,10 @@ const DiaryPage: React.FC<{ item: any }> = ({ item }) => {
   );
 };
 
-//  Main Screen
 const SelfieDiaryScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { moods } = useSelector((state: RootState) => state.mood);
 
-  // Fetch moods on mount
   useEffect(() => {
     dispatch(fetchMoods());
   }, [dispatch]);

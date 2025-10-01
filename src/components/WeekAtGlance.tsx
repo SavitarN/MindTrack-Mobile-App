@@ -9,7 +9,6 @@ import Animated, { FadeInUp } from 'react-native-reanimated';
 
 const { width } = Dimensions.get('window');
 
-// Map moods to colors for dot representation
 const moodColorMap: Record<string, string> = {
   happy: Colors.moodHappy,
   calm: Colors.moodCalm,
@@ -26,14 +25,12 @@ const WeekAtGlance: React.FC = () => {
     (state: RootState) => state.journal,
   );
 
-  // Last 7 days
   const last7Days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
-    return d.toISOString().split('T')[0]; // YYYY-MM-DD
+    return d.toISOString().split('T')[0];
   });
 
-  // Most frequent mood per day
   const moodData = last7Days.map(day => {
     const dayMoods = moods.filter(m => {
       const createdAtDate =
@@ -52,10 +49,9 @@ const WeekAtGlance: React.FC = () => {
       moodCount[a] > moodCount[b] ? a : b,
     );
 
-    return mostFreqMood; // return mood string
+    return mostFreqMood;
   });
 
-  // Journal data
   const journalData = last7Days.map(
     day =>
       journalEntries.filter(e => {
@@ -71,8 +67,6 @@ const WeekAtGlance: React.FC = () => {
         <Text style={styles.header}>Your Week at a Glance</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.chartWrapper}>
-            {/* Mood Chart */}
-            {/* Mood Chart */}
             <Text style={styles.chartTitle}>Mood Trend</Text>
             <View style={styles.moodBarContainer}>
               {moodData.map((mood, index) => {
@@ -81,7 +75,7 @@ const WeekAtGlance: React.FC = () => {
                     <View
                       style={{
                         width: 30,
-                        height: 40, // fixed height
+                        height: 40,
                         borderRadius: 6,
                         backgroundColor: mood
                           ? moodColorMap[mood]
@@ -92,7 +86,7 @@ const WeekAtGlance: React.FC = () => {
                     >
                       {mood && (
                         <Text style={{ color: Colors.surface, fontSize: 12 }}>
-                          {mood[0].toUpperCase()} {/* first letter or emoji */}
+                          {mood[0].toUpperCase()}
                         </Text>
                       )}
                     </View>
@@ -104,11 +98,10 @@ const WeekAtGlance: React.FC = () => {
               })}
             </View>
 
-            {/* Journal Chart */}
             <Text style={styles.chartTitle}>Journal Activity</Text>
             <BarChart
               data={{
-                labels: last7Days.map(d => d.slice(5)), // MM-DD
+                labels: last7Days.map(d => d.slice(5)),
                 datasets: [{ data: journalData }],
               }}
               width={Math.max(width, last7Days.length * 50)}
@@ -124,7 +117,7 @@ const WeekAtGlance: React.FC = () => {
                 labelColor: () => Colors.textSecondary,
               }}
               style={styles.chartStyle}
-              showValuesOnTopOfBars={true} // small numbers above bars
+              showValuesOnTopOfBars={true}
             />
           </View>
         </ScrollView>

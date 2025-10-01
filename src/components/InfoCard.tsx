@@ -10,7 +10,7 @@ import Animated, {
 interface InfoCardProps {
   text: string;
   color: string;
-  index: number; // used for stagger delay
+  index: number;
 }
 
 export const InfoCard: React.FC<InfoCardProps> = ({ text, color, index }) => {
@@ -18,7 +18,7 @@ export const InfoCard: React.FC<InfoCardProps> = ({ text, color, index }) => {
 
   useEffect(() => {
     anim.value = withDelay(
-      index * 150, // stagger by index
+      index * 150,
       withSpring(1, { damping: 10, stiffness: 120 }),
     );
   }, []);

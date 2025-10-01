@@ -1,9 +1,8 @@
-// src/screens/TestSoundScreen.tsx
 import React from 'react';
 import { View, Button, Alert } from 'react-native';
 import Sound from 'react-native-sound';
 
-Sound.setCategory('Playback'); // Important for Android/iOS
+Sound.setCategory('Playback');
 
 export default function TestSoundScreen() {
   const playSound = () => {

@@ -7,7 +7,7 @@ const MicroPrompt: React.FC<{ text: string }> = ({ text }) => (
 );
 const styles = StyleSheet.create({
   promptContainer: {
-    backgroundColor: Colors.accentLight,
+    backgroundColor: Colors.primaryLight,
     padding: 14,
     borderRadius: 14,
     marginVertical: 18,

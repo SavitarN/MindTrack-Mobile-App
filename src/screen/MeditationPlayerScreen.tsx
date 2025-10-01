@@ -26,12 +26,10 @@ export default function MeditationPlayerScreen() {
   const track = meditationData.find(t => t.id === trackId);
   const { moods } = useSelector((state: RootState) => state.mood);
 
-  // Get the latest mood entry if it exists
   const latestMood = moods.length > 0 ? moods[0] : null;
-  // Normalize mood key to lowercase
+
   const moodKey = latestMood?.moodTag?.toLowerCase() || 'neutral';
 
-  // Get the message
   const messageToShow = moodMessages[moodKey] || moodMessages['neutral'];
   const [isPlaying, setIsPlaying] = useState(false);
   const soundRef = useRef<Sound | null>(null);

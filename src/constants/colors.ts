@@ -26,7 +26,7 @@ export const Colors = {
   moodHappy: '#FFB347', // Warm, uplifting orange-yellow
   moodCalm: '#06D6A0', // Keep your calm teal - serenity
   moodSad: '#6B8EAF', // Soft, understanding blue-gray
-  moodAnxious: '#FF6B6B', // Compassionate red-orange
+  moodAngry: '#FF6B6B', // Compassionate red-orange
   moodStressed: '#9C6FDE', // Spiritual purple for tension release
   moodNeutral: '#A8A8A8', // Neutral gray
   moodGrateful: '#FF9F1C', // Warm amber for gratitude

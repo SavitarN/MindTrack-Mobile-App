@@ -71,18 +71,6 @@ const SleepTrackerScreen: React.FC = () => {
             }}
           />
 
-          {/* {todaysLog && (
-            <TouchableOpacity
-              style={styles.editButton}
-              onPress={() => {
-                setEditMode(true);
-                setShowSleepModal(true);
-              }}
-            >
-              <Text style={styles.editButtonText}>Edit Today's Log</Text>
-            </TouchableOpacity>
-          )} */}
-
           {showSleepModal && (
             <SleepLogModal
               onSave={handleSave}

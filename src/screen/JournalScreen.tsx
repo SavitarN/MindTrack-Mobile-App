@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, Alert } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '../store';
 import LinearGradient from 'react-native-linear-gradient';
 import LottieView from 'lottie-react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -11,12 +10,15 @@ import {
   fetchJournalEntries,
   fetchJournalStreak,
   addJournalEntry,
+  editJournalEntry,
+  deleteJournalEntry,
+  JournalEntry,
 } from '../store/JournalSlice';
 import { microPrompts } from '../constants/microprompt';
 import { stickers } from '../constants/stickers';
 import { Colors } from '../constants/colors';
+import { AppDispatch, RootState } from '../store';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import journalAnimation from '../../assets/lottie/journal.json';
 
 import InfoCarousel from '../components/InfoCarosel';
 import MicroPrompt from '../components/MicroPrompt';
@@ -24,6 +26,8 @@ import ProgressBar from '../components/ProgressBar';
 import StickerReward from '../components/StickerReward';
 import JournalModal from '../components/JournalModal';
 import JournalEntryList from '../components/JournalEntryList';
+
+import journalAnimation from '../../assets/lottie/journal.json';
 
 const JournalScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -43,39 +47,52 @@ const JournalScreen: React.FC = () => {
   const [showJournal, setShowJournal] = useState(false);
   const [newSticker, setNewSticker] = useState<string | null>(null);
   const [journalsavemessage, setJournalSaveMessage] = useState(false);
-
+  const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
+  const [saving, setSaving] = useState(false);
   const prevStickers = useRef<string[]>(stickersUnlocked);
-
+  const nextSticker = stickers.find(s => s.requiredStreak > streak.streakCount);
   const handleSave = async () => {
     if (!entryText.trim()) return;
+    setSaving(true);
     try {
-      await dispatch(addJournalEntry({ entryText })).unwrap();
+      if (editingEntry) {
+        await dispatch(
+          editJournalEntry({ id: editingEntry.id!, newText: entryText }),
+        ).unwrap();
+        setEditingEntry(null);
+      } else {
+        await dispatch(addJournalEntry({ entryText })).unwrap();
+      }
       setEntryText('');
       setJournalSaveMessage(true);
-
       setTimeout(() => setJournalSaveMessage(false), 1500);
       setCurrentPrompt(
         microPrompts[Math.floor(Math.random() * microPrompts.length)],
       );
     } catch (err) {
-      console.log(err);
+      console.log('Save error:', err);
+    } finally {
+      setSaving(false);
     }
   };
 
-  const nextSticker = stickers.find(
-    s =>
-      !stickersUnlocked.includes(s.id) && streak.streakCount < s.requiredStreak,
-  );
+  const handleEdit = (entry: JournalEntry) => {
+    setEditingEntry(entry);
+    setEntryText(entry.entryText);
+    setShowJournal(false);
+  };
 
-  useEffect(() => {
-    if (newSticker) {
-      const timer = setTimeout(() => {
-        setNewSticker(null);
-      }, 2500);
-
-      return () => clearTimeout(timer);
-    }
-  }, [newSticker]);
+  const handleDelete = (id?: string) => {
+    if (!id) return;
+    Alert.alert('Delete Entry', 'Are you sure you want to delete this entry?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => dispatch(deleteJournalEntry(id)),
+      },
+    ]);
+  };
 
   useEffect(() => {
     dispatch(fetchJournalEntries());
@@ -89,13 +106,19 @@ const JournalScreen: React.FC = () => {
     }
   }, [stickersUnlocked]);
 
+  useEffect(() => {
+    if (newSticker) {
+      const timer = setTimeout(() => setNewSticker(null), 2500);
+      return () => clearTimeout(timer);
+    }
+  }, [newSticker]);
+
   return (
     <LinearGradient
       colors={[Colors.primary + '20', Colors.background]}
       style={styles.gradientContainer}
     >
       <ScrollView contentContainerStyle={styles.scrollContainer}>
-        {/* Animation */}
         <LottieView
           source={journalAnimation}
           autoPlay
@@ -103,18 +126,15 @@ const JournalScreen: React.FC = () => {
           style={styles.lottie}
         />
 
-        {/* Info */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Why Journaling Matters</Text>
           <InfoCarousel />
         </View>
 
-        {/* Micro Prompt */}
         <View style={styles.section}>
           <MicroPrompt text={currentPrompt} />
         </View>
 
-        {/* Progress */}
         {nextSticker && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Your Progress</Text>
@@ -125,12 +145,10 @@ const JournalScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Sticker Reward */}
         {newSticker && (
           <StickerReward stickerId={newSticker} rewardAnim={{ value: 1 }} />
         )}
 
-        {/* Journal Modal */}
         <JournalModal
           entryText={entryText}
           setEntryText={setEntryText}
@@ -139,31 +157,31 @@ const JournalScreen: React.FC = () => {
           showJournal={showJournal}
           onNavigateInsight={() => navigation.navigate('Insight')}
           journalsavemessage={journalsavemessage}
+          saving={saving}
         />
 
-        {/* Journal Entries */}
-        {showJournal && <JournalEntryList entries={entries} />}
+        {showJournal && (
+          <JournalEntryList
+            entries={entries}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+          />
+        )}
       </ScrollView>
     </LinearGradient>
   );
 };
+
 const styles = StyleSheet.create({
-  gradientContainer: {
-    flex: 1,
-  },
-  scrollContainer: {
-    padding: 20,
-    paddingBottom: 40,
-  },
+  gradientContainer: { flex: 1 },
+  scrollContainer: { padding: 20, paddingBottom: 40 },
   lottie: {
     width: 250,
     height: 250,
     alignSelf: 'center',
     marginBottom: 30,
   },
-  section: {
-    marginBottom: 24,
-  },
+  section: { marginBottom: 24 },
   sectionTitle: {
     fontSize: 20,
     fontWeight: '700',
