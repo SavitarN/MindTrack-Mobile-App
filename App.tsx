@@ -11,6 +11,8 @@ import {
   fetchJournalStreak,
   fetchJournalEntries,
 } from './src/store/JournalSlice';
+import { recalcJournalStreak } from './utils/recalculateJournalStreak';
+
 const AuthListener: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -32,6 +34,7 @@ export default function App() {
   useEffect(() => {
     setupTrackPlayer().catch(e => console.log('TrackPlayer init error', e));
   }, []);
+
   return (
     <Provider store={store}>
       <GestureHandlerRootView style={{ flex: 1 }}>

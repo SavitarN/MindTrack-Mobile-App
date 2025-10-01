@@ -111,7 +111,6 @@ const MoodTrackScreen: React.FC = () => {
     }
   };
 
-  // Animated styles
   const sectionAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: withSpring(sectionAnim.value * 50) }],
     opacity: sectionAnim.value,
@@ -140,7 +139,7 @@ const MoodTrackScreen: React.FC = () => {
     <KeyboardAvoidingView
       style={styles.keyboardAvoidingView}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={80}
+      keyboardVerticalOffset={50}
     >
       <View style={styles.container}>
         <LinearGradient colors={[Colors.primary + '20', Colors.background]}>
@@ -150,7 +149,6 @@ const MoodTrackScreen: React.FC = () => {
             bounces={false}
             keyboardShouldPersistTaps="handled"
           >
-            {/* Header */}
             <View style={styles.header}>
               <LottieView
                 source={MoodTrackerAnimation}
@@ -162,7 +160,6 @@ const MoodTrackScreen: React.FC = () => {
               <Text style={styles.subHeading}>Select your current mood</Text>
             </View>
 
-            {/* Mood Tags */}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -180,7 +177,6 @@ const MoodTrackScreen: React.FC = () => {
               ))}
             </ScrollView>
 
-            {/* Note + Selfie */}
             <Animated.View style={[styles.formSection, sectionAnimatedStyle]}>
               <View style={styles.inputContainer}>
                 <Icon
@@ -251,7 +247,6 @@ const MoodTrackScreen: React.FC = () => {
               </View>
             </Animated.View>
 
-            {/* Diary Button */}
             <View style={styles.diaryWrapper}>
               <Pressable
                 onPress={() => setDiaryVisible(true)}
@@ -291,7 +286,6 @@ const styles = StyleSheet.create({
   scrollContainer: {
     flexGrow: 1,
     padding: 25,
-    paddingBottom: 180,
   },
   header: {
     alignItems: 'center',

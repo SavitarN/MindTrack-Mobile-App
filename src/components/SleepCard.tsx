@@ -35,20 +35,19 @@ export const SleepCard: React.FC<SleepCardProps> = ({
       <View style={styles.inner}>
         <View style={styles.circleContainer}>
           <Svg width={diameter} height={diameter}>
-            {/* Background Circle */}
             <Circle
               cx={radius + strokeWidth / 2}
               cy={radius + strokeWidth / 2}
               r={radius}
-              stroke={Colors.borderLight} // subtle gray for background circle
+              stroke={Colors.borderLight}
               strokeWidth={strokeWidth}
             />
-            {/* Progress Circle */}
+
             <Circle
               cx={radius + strokeWidth / 2}
               cy={radius + strokeWidth / 2}
               r={radius}
-              stroke={Colors.primary} // green progress
+              stroke={Colors.primary}
               strokeWidth={strokeWidth}
               strokeDasharray={`${circumference} ${circumference}`}
               strokeDashoffset={circumference - progress * circumference}
@@ -101,7 +100,7 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   title: {
-    color: Colors.textPrimary, // strong readable heading
+    color: Colors.textPrimary,
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 16,
@@ -118,25 +117,25 @@ const styles = StyleSheet.create({
     padding: strokeWidth / 2,
   },
   hours: {
-    color: Colors.primary, // progress indicator color
+    color: Colors.primary,
     fontSize: 18,
     fontWeight: '700',
     position: 'absolute',
   },
   logText: {
-    color: Colors.textSecondary, // lighter secondary text
+    color: Colors.textSecondary,
     fontSize: 15,
     marginBottom: 4,
   },
   streakText: {
-    color: Colors.streak, // amber for streak motivation
+    color: Colors.streak,
     fontSize: 15,
     marginTop: 6,
     fontWeight: '600',
   },
   logButton: {
     flexDirection: 'row',
-    backgroundColor: Colors.primary, // main action color
+    backgroundColor: Colors.primary,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 14,
@@ -144,7 +143,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   logButtonText: {
-    color: Colors.surface, // text on primary button
+    color: Colors.surface,
     fontWeight: '600',
     marginLeft: 6,
     fontSize: 16,

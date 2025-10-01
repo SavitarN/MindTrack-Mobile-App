@@ -22,7 +22,6 @@ const InsightScreen: React.FC = () => {
   const [insightText, setInsightText] = useState<string | null>(null);
   const [showAnimation, setShowAnimation] = useState(false);
 
-  // Floating card animation
   const cardOpacity = useSharedValue(0);
   const cardScale = useSharedValue(0.5);
   const animatedCardStyle = useAnimatedStyle(() => ({
@@ -33,7 +32,6 @@ const InsightScreen: React.FC = () => {
     ],
   }));
 
-  // Rocket button pulse
   const rocketScale = useSharedValue(1);
   const animatedRocket = useAnimatedStyle(() => ({
     transform: [{ scale: withSpring(rocketScale.value) }],
@@ -57,10 +55,9 @@ const InsightScreen: React.FC = () => {
       return;
     }
 
-    // Combine all entries into one text block
     const combinedText = filtered.map(e => e.entryText).join('\n');
 
-    setInsightText('Generating insight...'); // show loading message
+    setInsightText('Generating insight...');
     setShowAnimation(true);
     cardOpacity.value = 1;
     cardScale.value = 1;
@@ -73,30 +70,19 @@ const InsightScreen: React.FC = () => {
       setInsightText('Could not generate insight. Try again later.');
     }
 
-    // Animate rocket
     rocketScale.value = 1.2;
     setTimeout(() => (rocketScale.value = 1), 200);
   };
 
   useEffect(() => {
-    // Reset card when mood changes
     cardOpacity.value = 0;
     cardScale.value = 0.5;
   }, [selectedMood]);
 
   return (
     <View style={styles.container}>
-      {/* Background gradient */}
-      {/* <LinearGradient
-        colors={['#a1c4fd', '#c2e9fb', '#fbc2eb']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFillObject}
-      /> */}
-
       <Text style={styles.heading}>View Insight For ?</Text>
 
-      {/* Mood Buttons */}
       <View style={styles.moodOptions}>
         {moodTags.map(m => (
           <Pressable
@@ -120,14 +106,12 @@ const InsightScreen: React.FC = () => {
         ))}
       </View>
 
-      {/* Rocket Generate Button */}
       <Pressable onPress={generateInsight}>
         <Animated.View style={[styles.generateButton, animatedRocket]}>
           <Icon name="rocket-outline" size={32} color="#fff" />
         </Animated.View>
       </Pressable>
 
-      {/* Insight Card + Bird */}
       {insightText && showAnimation && (
         <View style={styles.animationContainer}>
           <Animated.View style={[styles.insightCard, animatedCardStyle]}>
@@ -146,8 +130,6 @@ const InsightScreen: React.FC = () => {
               {moodTags.find(m => m.tag === selectedMood)?.emoji}
             </Text>
           </Animated.View>
-
-          {/* Bird Lottie */}
         </View>
       )}
     </View>

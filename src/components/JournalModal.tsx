@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -15,6 +22,7 @@ type Props = {
   showJournal: boolean;
   onNavigateInsight: () => void;
   journalsavemessage: boolean;
+  saving: boolean;
 };
 
 const JournalModal: React.FC<Props> = ({
@@ -25,6 +33,7 @@ const JournalModal: React.FC<Props> = ({
   showJournal,
   onNavigateInsight,
   journalsavemessage,
+  saving,
 }) => {
   const rewardAnim = useSharedValue(journalsavemessage ? 1 : 0);
 
@@ -47,8 +56,11 @@ const JournalModal: React.FC<Props> = ({
       />
 
       <View style={styles.buttonRow}>
-        <Text style={styles.button} onPress={onSave}>
-          Save
+        <Text
+          style={[styles.button, saving && { opacity: 0.7 }]}
+          onPress={onSave}
+        >
+          {saving ? <ActivityIndicator color={Colors.surface} /> : 'Save'}
         </Text>
         <Text style={styles.buttonSecondary} onPress={onToggleEntries}>
           {showJournal ? 'Hide Entries' : 'View Entries'}
@@ -60,7 +72,7 @@ const JournalModal: React.FC<Props> = ({
 
       {journalsavemessage && (
         <Animated.View style={[styles.rewardCard, animatedReward]}>
-          <Text style={styles.rewardText}>Journal Saved! 🎉</Text>
+          <Text style={styles.rewardText}>Journal Saved! </Text>
         </Animated.View>
       )}
     </View>

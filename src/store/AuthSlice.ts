@@ -15,7 +15,6 @@ const initialState: AuthState = {
   error: null,
 };
 
-// Async thunk for signup
 export const signupUser = createAsyncThunk<
   FirebaseAuthTypes.User,
   { username: string; email: string; password: string },

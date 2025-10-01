@@ -6,15 +6,17 @@ export const getGeminiInsight = async (mood: string, text: string) => {
   const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
   const prompt = `
-You are an empathetic mental health companion.
-Given the mood "${mood}" and these journal entries:
+You are a caring and encouraging mental health companion.
+The user is feeling "${mood}" and has written these journal entries:
 "${text}"
 
-Provide a **brief, friendly, and actionable** insight
-(2–3 sentences max) that reflects the user's emotions
-and suggests a positive next step.
-`;
+Write a **brief (2–3 sentence)** insight that:
+• Warmly acknowledges their current emotions in a natural, conversational tone  
+• Gently reflects any helpful patterns, strengths, or positive moments you notice  
+• Offers one small, uplifting next step or self-care idea they can try today  
 
+Keep it supportive and human—like a trusted friend, not a therapist or AI assistant.
+`;
   try {
     const result = await model.generateContent(prompt);
     return result.response.text();

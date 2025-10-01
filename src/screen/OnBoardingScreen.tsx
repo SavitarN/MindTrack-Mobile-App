@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   button: {
-    position: 'absolute', // fix button at bottom
+    position: 'absolute',
     bottom: 50,
     backgroundColor: Colors.primary,
     paddingVertical: 12,

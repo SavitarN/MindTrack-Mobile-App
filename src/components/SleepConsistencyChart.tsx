@@ -5,7 +5,6 @@ import { Colors } from '../constants/colors';
 const screenWidth = Dimensions.get('window').width;
 
 const SleepConsistencyChart = ({ logs }: { logs: any[] }) => {
-  // Last 7 days
   const last7Days = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - (6 - i));

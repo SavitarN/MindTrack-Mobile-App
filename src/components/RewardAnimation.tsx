@@ -31,13 +31,13 @@ export const RewardAnimation: React.FC<Props> = ({
     textScale.value = withSpring(1, { damping: 8, stiffness: 100 });
     const timer = setTimeout(() => {
       onAnimationComplete();
-    }, 2000); // show sticker for 2 seconds
+    }, 2000);
     return () => clearTimeout(timer);
   }, []);
   return (
     <View style={styles.overlay}>
       <Animated.Image
-        source={sticker.image} // require('...') or { uri: ... }
+        source={sticker.image}
         style={[styles.lottie, animatedStyle]}
       />
       <Animated.Text style={[styles.text, textStyle]}>
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0,0,0,0.6)', // semi-transparent
+    backgroundColor: 'rgba(0,0,0,0.6)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 999,

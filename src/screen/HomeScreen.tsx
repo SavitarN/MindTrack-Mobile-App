@@ -58,13 +58,6 @@ const HomeScreen: React.FC = () => {
   const unlockedStickers = stickers.filter(
     sticker => sticker.requiredStreak <= journalStreak.streakCount,
   );
-  useEffect(() => {
-    dispatch(fetchMoods());
-    dispatch(fetchSleepLogs());
-    dispatch(fetchSleepStreak());
-    dispatch(fetchJournalStreak());
-    dispatch(fetchJournalEntries());
-  }, [dispatch]);
 
   const logout = async () => {
     try {
@@ -108,12 +101,20 @@ const HomeScreen: React.FC = () => {
     {
       title: 'Journal Streak',
       value: journalStreak?.streakCount
-        ? `${journalStreak.streakCount} days`
+        ? `${journalStreak.streakCount} day`
         : '0 days',
       color: Colors.primary,
       icon: '✍️',
     },
   ];
+
+  useEffect(() => {
+    dispatch(fetchMoods());
+    dispatch(fetchSleepLogs());
+    dispatch(fetchSleepStreak());
+    dispatch(fetchJournalStreak());
+    dispatch(fetchJournalEntries());
+  }, [dispatch]);
 
   return (
     <ScrollView
@@ -146,7 +147,6 @@ const HomeScreen: React.FC = () => {
         </Animated.View>
       </LinearGradient>
 
-      {/* Summary Cards */}
       <View style={styles.cardRow}>
         {summaryCards.map((item, index) => (
           <Animated.View
@@ -168,7 +168,6 @@ const HomeScreen: React.FC = () => {
         ))}
       </View>
 
-      {/* Quick Actions */}
       <Animated.View entering={SlideInRight.duration(600).delay(400)}>
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Quick Actions</Text>
@@ -308,12 +307,11 @@ const HomeScreen: React.FC = () => {
           </View>
         </View>
       </Modal>
-      {/* Insights Preview */}
+
       <Animated.View entering={FadeInUp.duration(600).delay(800)}>
         <WeekAtGlance />
       </Animated.View>
 
-      {/* Logout Button */}
       <Animated.View entering={FadeInUp.duration(600).delay(1000)}>
         <View style={styles.logoutContainer}>
           <TouchableOpacity style={styles.logoutButton} onPress={logout}>

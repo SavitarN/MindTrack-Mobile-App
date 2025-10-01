@@ -20,10 +20,11 @@ export const getGeminiResponse = async (
   mood?: string,
   journalText?: string,
   messages?: Message[],
+  sleepHint?: string,
 ) => {
   const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
   const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-
+  console.log('Journal text', journalText);
   // Build conversation history
   let historyText = '';
   if (messages && messages.length > 0) {
@@ -40,11 +41,16 @@ ${historyText || 'No previous conversation.'}
 
 User's latest mood: ${mood ?? 'unknown'}
 User's latest journal entry: "${journalText ?? 'No recent journal entry'}"
+${sleepHint ? `Sleep insight: ${sleepHint}` : ''}
+
 User said: "${userMessage}"
 
 Respond in a **friendly, empathetic, and conversational** manner.
 Acknowledge their feelings, give personalized encouragement or suggestions,
 and avoid generic responses like "tell me more". Make it feel like a real companion.
+If a sleep insight is provided, mention it **only once** in a natural way,
+then focus on normal conversation.
+
 `;
 
   try {

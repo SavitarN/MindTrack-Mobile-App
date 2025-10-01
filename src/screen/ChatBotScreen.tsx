@@ -30,17 +30,24 @@ const ChatBotScreen: React.FC = () => {
     (state: RootState) =>
       state.mood.lastSelectedMood ?? state.mood.moods[0]?.moodTag,
   );
-  const { user } = useSelector((state: RootState) => state.auth);
 
-  const latestJournal: JournalEntry | null = useSelector((state: RootState) =>
-    state.journal.entries.length > 0 ? state.journal.entries[0] : null,
+  const entries: JournalEntry[] = useSelector(
+    (state: RootState) => state.journal.entries,
   );
 
+  const sleepLogs = useSelector((state: RootState) => state.sleep.logs);
+  const latestHours = sleepLogs.length > 0 ? sleepLogs[0].hours : null;
+  const sortedEntries = [...entries].sort(
+    (a, b) => b.createdAt.seconds - a.createdAt.seconds,
+  );
+  const recentMoodJournals = sortedEntries
+    .filter(e => e.mood === latestMood)
+    .slice(0, 5);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const flatListRef = useRef<FlatList>(null);
-
+  const [sleepHintUsed, setSleepHintUsed] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -72,11 +79,26 @@ const ChatBotScreen: React.FC = () => {
     setLoading(true);
 
     try {
+      const journalText = recentMoodJournals.length
+        ? recentMoodJournals.map(j => `• ${j.entryText}`).join('\n')
+        : 'No past journals for this mood.';
+
+      let sleepHint = '';
+      if (!sleepHintUsed && latestHours != null) {
+        if (latestHours < 7) {
+          sleepHint = `By the way, you only slept ${latestHours} hours last night. \
+Getting enough rest is important—would you like some tips for better sleep?`;
+        } else {
+          sleepHint = `Nice job maintaining your sleep! You got ${latestHours} hours last night.`;
+        }
+        setSleepHintUsed(true);
+      }
       const botReply = await getGeminiResponse(
         input.trim(),
         latestMood,
-        latestJournal?.entryText,
+        journalText,
         messages,
+        sleepHint,
       );
       setMessages(prev => [
         ...prev,
@@ -201,10 +223,11 @@ const styles = StyleSheet.create({
   },
   loader: {
     position: 'absolute',
-    bottom: 70,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
+    bottom: 100,
+    left: 16,
+    right: 16,
+    alignItems: 'flex-start',
+    backgroundColor: 'transparent',
   },
 });
 

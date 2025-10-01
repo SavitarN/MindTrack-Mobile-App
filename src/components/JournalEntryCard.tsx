@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text, Pressable } from 'react-native';
 import { JournalEntry } from '../store/JournalSlice';
 import { Colors } from '../constants/colors';
 
@@ -9,7 +9,13 @@ const moodColors: Record<string, string> = {
   neutral: '#A0AEC0',
 };
 
-const JournalEntryCard: React.FC<{ entry: JournalEntry }> = ({ entry }) => {
+type Props = {
+  entry: JournalEntry;
+  onEdit: (entry: JournalEntry) => void;
+  onDelete: (id?: string) => void;
+};
+
+const JournalEntryCard: React.FC<Props> = ({ entry, onEdit, onDelete }) => {
   return (
     <View style={styles.entryCard}>
       {entry.mood && (
@@ -29,6 +35,15 @@ const JournalEntryCard: React.FC<{ entry: JournalEntry }> = ({ entry }) => {
           year: 'numeric',
         })}
       </Text>
+
+      <View style={styles.actions}>
+        <Pressable onPress={() => onEdit(entry)}>
+          <Text style={styles.actionText}>Edit</Text>
+        </Pressable>
+        <Pressable onPress={() => onDelete(entry.id)}>
+          <Text style={[styles.actionText, { color: 'red' }]}>Delete</Text>
+        </Pressable>
+      </View>
     </View>
   );
 };
@@ -64,6 +79,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 16,
     right: 16,
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: 10,
+    gap: 16,
+  },
+  actionText: {
+    fontSize: 14,
+    color: Colors.primary,
   },
 });
 

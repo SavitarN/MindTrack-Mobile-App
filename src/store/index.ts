@@ -10,6 +10,10 @@ export const store = configureStore({
     journal: journalReducer,
     sleep: sleepReducer,
   },
+  middleware: getDefaultMiddleware =>
+    getDefaultMiddleware({
+      serializableCheck: false,
+    }),
 });
 
 // Types for useSelector and useDispatch

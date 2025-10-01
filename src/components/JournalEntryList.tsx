@@ -6,9 +6,11 @@ import { Colors } from '../constants/colors';
 
 type Props = {
   entries: JournalEntry[];
+  onEdit: (entry: JournalEntry) => void;
+  onDelete: (id?: string) => void;
 };
 
-const JournalEntryList: React.FC<Props> = ({ entries }) => {
+const JournalEntryList: React.FC<Props> = ({ entries, onDelete, onEdit }) => {
   if (!entries.length) {
     return (
       <View style={styles.container}>
@@ -20,7 +22,12 @@ const JournalEntryList: React.FC<Props> = ({ entries }) => {
   return (
     <View style={styles.container}>
       {entries.map(e => (
-        <JournalEntryCard key={e.id} entry={e} />
+        <JournalEntryCard
+          key={e.id}
+          entry={e}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
       ))}
     </View>
   );

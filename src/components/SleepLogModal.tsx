@@ -36,7 +36,6 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
     onClose();
   };
 
-  // Calculate sleep hours whenever times change
   useEffect(() => {
     let start = new Date(bedTime);
     let end = new Date(wakeTime);
@@ -52,17 +51,14 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
 
   return (
     <View style={styles.modalContainer}>
-      {/* Close Icon */}
       <TouchableOpacity style={styles.closeIcon} onPress={onClose}>
         <Icon name="x" size={24} color={Colors.textPrimary} />
       </TouchableOpacity>
 
-      {/* Header */}
       <View style={styles.headerRow}>
         <Text style={styles.title}>Log Your Sleep</Text>
       </View>
 
-      {/* Bedtime Picker */}
       <TouchableOpacity
         style={styles.inputButton}
         onPress={() => setShowBedPicker(true)}
@@ -92,7 +88,6 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
         />
       )}
 
-      {/* Wake-up Picker */}
       <TouchableOpacity
         style={styles.inputButton}
         onPress={() => setShowWakePicker(true)}
@@ -122,7 +117,6 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
         />
       )}
 
-      {/* Hours display */}
       <View style={styles.durationCard}>
         <Icon
           name="zap"
@@ -133,7 +127,6 @@ const SleepLogModal: React.FC<SleepLogModalProps> = ({ onClose, onSave }) => {
         <Text style={styles.hoursText}>Sleep Duration: {hours}h</Text>
       </View>
 
-      {/* Buttons */}
       <View style={styles.buttonRow}>
         <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
           <Text style={styles.buttonText}>Cancel</Text>
